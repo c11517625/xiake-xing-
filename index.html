@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151d25">
+<title>俠客行｜江湖人生</title>
+<style>
+:root{color-scheme:dark;--bg:#111820;--panel:#1c2832;--line:#394b57;--gold:#dfbd7b;--muted:#a9b7c1;--text:#f1f2ed}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#25333c,#111820 340px);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header{text-align:center;padding:28px 16px 20px;border-bottom:1px solid var(--line);background:#121a21}h1{margin:0;color:var(--gold);letter-spacing:.35em;font-size:30px}header p{margin:5px 0 0;color:var(--muted);font-size:12px}
+main{max-width:780px;margin:auto;padding:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 8px 25px #0003}
+h2{font-size:17px;color:var(--gold);margin:0 0 12px}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#101820;color:var(--text);font:inherit}
+button{padding:12px;border-radius:10px;border:1px solid #596b76;background:#2b3c47;color:var(--text);font:inherit;min-height:44px;cursor:pointer}button.primary{background:#705630;border-color:var(--gold)}button:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:8px;text-align:center;border:1px solid #344550;border-radius:9px;background:#131d25;color:var(--muted);font-size:12px}.stat b{display:block;color:var(--gold);font-size:18px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.tag{font-size:12px;color:var(--gold);border:1px solid #806b48;border-radius:20px;padding:3px 10px}
+nav{display:flex;gap:7px;overflow:auto;margin:10px 0}nav button{white-space:nowrap;padding:8px 13px;min-height:38px;font-size:13px}
+#story{white-space:pre-line;min-height:130px;line-height:1.9}.choices{display:grid;grid-template-columns:1fr;gap:8px;margin-top:15px}.choices button{text-align:left;line-height:1.55}
+.item{background:#131d25;border:1px solid #344550;border-radius:9px;padding:10px;margin:7px 0;font-size:14px}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}.log{border-left:2px solid #806b48;padding-left:10px;margin:9px 0;font-size:13px}
+@media(min-width:600px){.choices{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(6,1fr)}}
+</style></head>
+<body>
+<header><h1>俠客行</h1><p>一念入江湖・一生皆是局</p></header>
+<main>
+<section id="setup" class="card"><h2>踏入江湖</h2>
+<label>角色姓名</label><input id="name" maxlength="12" value="無名客">
+<label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option>凡人</option><option>富家</option><option>世家</option><option>門派</option><option>孤兒</option><option>隱藏門派</option></select>
+<p class="muted">從三歲開始你的人生。出身會影響初始條件與劇情；選擇將留下紀錄，部分事件會依物品與經歷改變。</p>
+<div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
+<section id="game" class="hidden">
+<div class="card"><div class="top"><div><b id="hero"></b><div class="muted" id="info"></div></div><span class="tag" id="rank">初入江湖</span></div><div class="stats" id="stats"></div><p class="muted" id="date"></p></div>
+<nav><button data-tab="story">劇情</button><button data-tab="arts">武學</button><button data-tab="items">行囊</button><button data-tab="quests">任務</button><button data-tab="records">紀錄</button></nav>
+<section class="card" id="storyTab"><div class="top"><h2 id="chapter">第一章</h2><span class="tag" id="kind">主線</span></div><div id="story"></div><div class="choices" id="choices"></div></section>
+<section class="card hidden" id="artsTab"><h2>武學圖錄</h2><div id="arts"></div></section><section class="card hidden" id="itemsTab"><h2>行囊</h2><div id="items"></div></section><section class="card hidden" id="questsTab"><h2>任務</h2><div id="quests"></div></section><section class="card hidden" id="recordsTab"><h2>人生紀錄</h2><div id="records"></div></section>
+<div class="row"><button id="save">手動存檔</button><button id="title">返回標題</button><button id="restart">重新開始</button></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),KEY='xiake-xing-save-v1';let p=null;
+const originWeights=[['凡人',35],['富家',20],['世家',18],['門派',17],['孤兒',8],['隱藏門派',2]];
+function randomOrigin(){let n=Math.random()*100;for(const [v,w] of originWeights){n-=w;if(n<0)return v}return'凡人'}
+function createPlayer(name,origin){let s={根骨:50,悟性:50,臂力:50,身法:50,內息:50,福緣:50},items=[],arts=[];
+if(origin==='孤兒')s.根骨=90;if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');if(origin==='門派')arts.push({name:'門派基礎拳法',grade:'不入流',value:12,stage:'初學'});if(origin==='隱藏門派')arts.push({name:'隱門基礎武學',grade:'二流',value:28,stage:'初學'});
+return{name,origin,age:3,year:1,month:1,day:1,stats:s,life:100,inner:100,stamina:100,items,arts,quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{}}}
+function log(t){p.records.push(p.age+'歲｜'+t);save(true)}
+function save(silent){try{localStorage.setItem(KEY,JSON.stringify(p));if(!silent)alert('存檔成功')}catch(e){if(!silent)alert('瀏覽器不允許存檔')}}
+function begin(){let o=$('origin').value;if(o==='隨機')o=randomOrigin();p=createPlayer($('name').value.trim()||'無名客',o);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，出身：'+o);draw();scene('intro')}
+function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
+function draw(){if(!p)return;$('hero').textContent=p.name;$('info').textContent=p.origin+'出身・'+p.age+'歲・生命 '+p.life+'／內力 '+p.inner+'／體力 '+p.stamina;$('stats').innerHTML=Object.entries(p.stats).map(([k,v])=>'<div class="stat">'+k+'<b>'+v+'</b></div>').join('');$('date').textContent='江湖紀年 '+p.year+'年・'+p.month+'月・'+p.day+'日';
+let cp=p.stats.臂力*20+p.stats.根骨*20+p.stats.內息*20+p.stats.身法*20+p.stats.悟性*15+p.stats.福緣*5;$('rank').textContent=cp>=8500?'絕世高手':cp>=7000?'頂尖高手':cp>=5500?'一流高手':cp>=4000?'二流高手':cp>=2500?'三流高手':'尚未入流';
+$('arts').innerHTML=p.arts.length?p.arts.map(a=>'<div class="item"><b>'+a.name+'</b><br><span class="muted">'+a.grade+'・'+a.stage+'・武學數值 '+a.value+'</span></div>').join(''):'尚未習得武學。';$('items').innerHTML=p.items.map(x=>'<div class="item">🎒 '+x+'</div>').join('')||'行囊空空。';$('quests').innerHTML=p.quests.map(x=>'<div class="item">○ '+x+'</div>').join('');$('records').innerHTML=p.records.slice().reverse().map(x=>'<div class="log">'+x+'</div>').join('')}
+function tab(t){['story','arts','items','quests','records'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==t))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function change(k,n){p.stats[k]=Math.max(1,Math.min(100,p.stats[k]+n))}
+function addItem(x){if(!p.items.includes(x))p.items.push(x)}
+function addArt(name,grade,value){if(!p.arts.some(a=>a.name===name))p.arts.push({name,grade,value,stage:'初學'})}
+function age(n){p.age+=n;p.year+=n}
+const scenes={
+intro:{title:'第一章・童年初始',text:()=>({凡人:'你出生在遠離江湖的小村。家中沒有武學傳承，能依靠的只有自己的選擇。',富家:'你出生於富商之家，衣食無缺。家中商隊往來各地，卻也帶來各方勢力的消息。',世家:'你出生於武學世家，族中派系林立，同輩競爭從你記事起便沒有停過。',門派:'你出生於門派之中，自小看著師兄師姐練武。師門規矩森嚴，人人都想出人頭地。',孤兒:'你自幼無父無母，在市井與荒野間學會生存。你沒有依靠，卻有異於常人的根骨。',隱藏門派:'你出生於不為世人所知的勢力。門中行事隱秘，外人只知江湖暗處似有一股力量。'}[p.origin]+'\n\n三歲的你還不明白江湖為何物，但命運已悄悄開始轉動。'),opts:[['向長輩請教，打好根基',()=>change('悟性',2),'child'],['觀察高手練武',()=>change('身法',2),'child'],['幫助身邊的人，累積人情',()=>change('福緣',2),'child'],['獨自鍛鍊身體',()=>{change('臂力',2);change('根骨',1)},'child'] ]},
+child:{title:'第二章・雨夜來客',text:()=>'數年過去，你已六歲。某個雨夜，一名受傷的陌生人倒在住處附近。他懷中藏著半塊木牌，身後似乎有人追殺。你必須決定是否介入。',opts:[['冒險救人，將他帶回住處',()=>{addItem('陌生人的半塊木牌');change('福緣',3)},'rescued'],['躲起來，觀察追兵動向',()=>change('身法',2),'watch'],['通知家中長輩或師門',()=>change('悟性',2),'elder'],['不介入，避免惹禍上身',()=>change('臂力',1),'quiet']]},
+rescued:{title:'第三章・半塊木牌',text:()=>'陌生人醒來後，沒有透露姓名，只說木牌關係到一段被抹去的江湖舊事。他願意以一門基礎功夫答謝你。',opts:[['接受指點，學習吐納法',()=>{addArt('養氣訣','二流',30);change('內息',3)},'seven'],['追問木牌來歷',()=>{addItem('木牌線索');change('悟性',3)},'seven'],['請他留下，等傷勢痊癒',()=>addItem('人情：落魄刀客'),'seven'],['歸還木牌，不求回報',()=>change('福緣',2),'seven']]},
+watch:{title:'第三章・暗處腳步',text:()=>'你看見兩名黑衣人正在搜尋傷者。他們提到「舊案」與「名冊」，似乎不只是普通仇殺。',opts:[['記下他們的談話',()=>addItem('黑衣人口供'),'seven'],['趁亂救走傷者',()=>addItem('陌生人的半塊木牌'),'rescued'],['立刻離開，保全自己',()=>change('身法',1),'seven'],['引來附近居民',()=>change('福緣',2),'seven']]},
+elder:{title:'第三章・長輩的警告',text:()=>'長輩處理了傷者，卻命令你忘掉今晚的事。你第一次發現，家中或師門似乎知道一些不願提起的江湖往事。',opts:[['服從長輩，不再追問',()=>change('悟性',1),'seven'],['私下詢問其他長輩',()=>addItem('長輩的暗示'),'seven'],['暗中調查傷者去向',()=>addItem('傷者留下的布條'),'seven'],['要求長輩教你武功',()=>addArt('基礎拳法','不入流',15),'seven']]},
+quiet:{title:'第三章・平靜之下',text:()=>'你沒有介入那場風波。隔日，附近傳出有人夜裡失蹤的消息。生活似乎恢復平靜，但你記住了那個雨夜。',opts:[['向鄰居打聽失蹤者',()=>addItem('失蹤者傳聞'),'seven'],['專心鍛鍊身體',()=>change('臂力',2),'seven'],['留意陌生人的動向',()=>change('身法',2),'seven'],['暫時遠離江湖傳聞',()=>change('福緣',1),'seven']]},
+seven:{title:'第四章・七歲習武',text:()=>'七歲，到了正式接觸武學的年紀。你開始思考，往後要走哪一條路。這個選擇將影響你最初的武學根基。',opts:[['尋訪名師，拜師學藝',()=>addArt('基礎拳法','不入流',18),'master'],['留在原勢力修習',()=>{addArt('家傳／門派基礎功','不入流',20);change('根骨',2)},'training'],['尋找古籍與武學秘籍',()=>{addItem('殘缺武學札記');change('悟性',3)},'book'],['先磨練身體與生存能力',()=>{change('臂力',2);change('身法',2)},'training']]},
+master:{title:'第五章・山道上的老人',text:()=>'山道上，一名行蹤古怪的老人看出你有習武之心，卻沒有立刻收徒，只問你：「學武是為了什麼？」',opts:[['保護自己與重要的人',()=>{addArt('護身短打','二流',26);change('根骨',2)},'thirteen'],['追查雨夜事件真相',()=>addItem('舊案線索'),'thirteen'],['成為天下第一',()=>{addArt('吐納養氣法','二流',28);change('臂力',2)},'thirteen'],['不回答，只請老人指點一招',()=>addArt('山路步法','二流',25),'thirteen']]},
+training:{title:'第五章・苦練根基',text:()=>'日復一日的訓練讓你的根基逐漸穩固。師長提醒你，招式只是表面，真正的功夫在於持之以恆。',opts:[['專修內息',()=>{change('內息',3);addArt('吐納養氣法','二流',27)},'thirteen'],['專修拳腳',()=>{change('臂力',3);addArt('基礎拳法','不入流',18)},'thirteen'],['練習身法',()=>{change('身法',3);addArt('基礎身法','二流',25)},'thirteen'],['請教不同長輩',()=>{change('悟性',2);change('福緣',1)},'thirteen']]},
+book:{title:'第五章・殘缺札記',text:()=>'你找到一本殘缺的武學札記，內容只剩幾段吐納訣與身法心得。若能補齊缺頁，或許能還原完整功法。',opts:[['依札記練習吐納',()=>addArt('殘篇吐納法','二流',24),'thirteen'],['研究字跡與缺頁痕跡',()=>addItem('缺頁線索'),'thirteen'],['拿去請教懂武學的人',()=>addItem('人情：抄書先生'),'thirteen'],['收起札記，等待時機',()=>addItem('保存的殘缺札記'),'thirteen']]},
+thirteen:{title:'第六章・十三歲的抉擇',text:()=>'十三歲，你已不再是懵懂孩童。江湖開始向你敞開。你收到一封沒有署名的信，邀你前往附近城鎮。',opts:[['前往城鎮，查探舊案',()=>change('悟性',2),'town'],['留在師門／家族，爭取地位',()=>change('根骨',2),'faction'],['獨自闖蕩，尋找奇遇',()=>{change('身法',2);change('福緣',2)},'wander'],['先處理人情與支線',()=>change('福緣',3),'side']]},
+town:{title:'第七章・城鎮暗流',text:()=>'城鎮裡流傳著一份失蹤者名冊。你發現名冊上的名字，竟與雨夜事件或半塊木牌有所關聯。',opts:[['拿出木牌向說書人打聽',()=>{if(p.items.includes('陌生人的半塊木牌'))addItem('舊案完整線索');else addItem('說書人的模糊線索')},'end'],['暗中跟蹤黑衣人',()=>addItem('黑衣人藏匿地點'),'end'],['向官府報案',()=>change('福緣',2),'end'],['暫時離開，避免打草驚蛇',()=>change('內息',1),'end']]},
+faction:{title:'第七章・師門風雲',text:()=>'師門或家族內部正為一項重要資源爭執。有人希望你站隊，也有人提醒你不要捲入派系鬥爭。',opts:[['支持師長，接受派系任務',()=>addItem('師門信物'),'end'],['保持中立，專心修行',()=>change('內息',2),'end'],['暗中調查爭端原因',()=>addItem('派系密信'),'end'],['離開勢力，自由行走',()=>change('身法',2),'end']]},
+wander:{title:'第七章・荒道奇遇',text:()=>'荒道上有一座被藤蔓遮掩的石亭。亭中有個破舊木匣，附近卻留有新鮮腳印。',opts:[['直接打開木匣',()=>addItem('古舊丹藥'),'end'],['查看腳印與環境',()=>addItem('石亭暗道線索'),'end'],['沿腳印追查來人',()=>addItem('陌生高手的行蹤'),'end'],['不碰木匣，繼續趕路',()=>change('內息',1),'end']]},
+side:{title:'第七章・未了的人情',text:()=>'你想起一路上遇見的人與尚未完成的承諾。有人情尚未償還，也有線索還未查清。',opts:[['整理手上線索',()=>addItem('線索整理紀錄'),'end'],['尋找曾幫助過你的人',()=>change('福緣',3),'end'],['閉關苦練一年',()=>{change('內息',2);age(1)},'end'],['直接前往城鎮',()=>change('身法',1),'end']]},
+end:{title:'第八章・江湖初局',text:()=>'你終於踏入更大的江湖。眼前線索尚未拼湊完整，但你已明白：這場風波並非單一仇殺，而是一段被刻意掩埋的江湖歷史。\n\n第一篇章暫告一段落。你可以繼續探索，查看武學與物品，並保存目前人生。',opts:[['繼續追查舊案',()=>addItem('後續調查方向'),'continue'],['先提升實力',()=>{change('根骨',1);change('內息',1)},'continue'],['回原勢力尋求支援',()=>change('福緣',2),'continue'],['完成本篇，記錄人生',()=>{},'done']]},
+continue:{title:'第九章・新的旅途',text:()=>'你已正式踏入江湖。前方還有門派恩怨、正邪大戰、奇遇傳承與更多人物等待相遇。你可以繼續修行，讓這段人生延續下去。',opts:[['繼續修行一年',()=>{change('根骨',1);change('悟性',1);age(1)},'continue'],['整理武學與物品',()=>{},'continue'],['暫時告一段落',()=>{},'done']]}
+};
+function scene(id){let s=scenes[id];if(!s)return;p.scene=id;save(true);$('chapter').textContent=s.title;$('kind').textContent=id==='end'||id==='done'?'篇章紀錄':'主線';$('story').textContent=typeof s.text==='function'?s.text():s.text;$('choices').innerHTML=s.opts.map((o,i)=>'<button data-i="'+i+'">'+['A','B','C','D'][i]+'．'+o[0]+'</button>').join('');$('choices').querySelectorAll('button').forEach(b=>b.onclick=()=>{let o=s.opts[Number(b.dataset.i)];o[1]();log('選擇：'+o[0]);draw();if(o[2]==='done'){p.scene='end';save(true);$('story').textContent+='\n\n本篇完成。你的選擇與收穫已記錄。';$('choices').innerHTML='<button onclick="scene(\'continue\')">繼續探索</button><button onclick="save(false)">儲存進度</button>'}else scene(o[2])});tab('story')}
+$('start').onclick=begin;$('load').onclick=readSave;$('save').onclick=()=>save(false);$('title').onclick=()=>{save(true);$('game').classList.add('hidden');$('setup').classList.remove('hidden')};$('restart').onclick=()=>{if(confirm('確定重新開始？目前存檔將被覆蓋。')){localStorage.removeItem(KEY);$('game').classList.add('hidden');$('setup').classList.remove('hidden')}};if(!localStorage.getItem(KEY))$('load').disabled=true;
+</script></body></html>
