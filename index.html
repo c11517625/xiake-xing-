@@ -35,7 +35,7 @@ nav{display:flex;gap:7px;overflow:auto;margin:10px 0}nav button{white-space:nowr
 <div class="row"><button id="save">手動存檔</button><button id="title">返回標題</button><button id="restart">重新開始</button></div>
 </section></main>
 <script>
-const $=id=>document.getElementById(id),KEY='xiake-xing-save-v2';let p=null;
+const $=id=>document.getElementById(id),KEY='xiake-xing-save-v1';let p=null;
 const originWeights=[['凡人',35],['富家',20],['世家',18],['門派',17],['孤兒',8],['隱藏門派',2]];
 function randomOrigin(){let n=Math.random()*100;for(const [v,w] of originWeights){n-=w;if(n<0)return v}return'凡人'}
 const hiddenSects=['魔教','日月神教','逍遙派','明教','密宗','星宿'];
