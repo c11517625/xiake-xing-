@@ -29,9 +29,9 @@ nav{display:flex;gap:7px;overflow:auto;margin:10px 0}nav button{white-space:nowr
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="top"><div><b id="hero"></b><div class="muted" id="info"></div></div><span class="tag" id="rank">初入江湖</span></div><div class="stats" id="stats"></div><p class="muted" id="date"></p></div>
-<nav><button data-tab="story">劇情</button><button data-tab="arts">武學</button><button data-tab="items">行囊</button><button data-tab="quests">任務</button><button data-tab="records">紀錄</button></nav>
+<nav><button data-tab="story">劇情</button><button data-tab="arts">武學</button><button data-tab="weapons">兵器</button><button data-tab="items">行囊</button><button data-tab="quests">任務</button><button data-tab="records">紀錄</button></nav>
 <section class="card" id="storyTab"><div class="top"><h2 id="chapter">第一章</h2><span class="tag" id="kind">主線</span></div><div id="story"></div><div class="choices" id="choices"></div></section>
-<section class="card hidden" id="artsTab"><h2>武學圖錄</h2><div id="arts"></div></section><section class="card hidden" id="itemsTab"><h2>行囊</h2><div id="items"></div></section><section class="card hidden" id="questsTab"><h2>任務</h2><div id="quests"></div></section><section class="card hidden" id="recordsTab"><h2>人生紀錄</h2><div id="records"></div></section>
+<section class="card hidden" id="artsTab"><h2>武學圖錄</h2><div id="arts"></div></section><section class="card hidden" id="weaponsTab"><h2>兵器圖錄</h2><p class="muted">兵器品質加成：神兵 +20、傳奇 +10、精良 +5、一般 +1。圖錄列出江湖傳聞與已取得兵器。</p><div id="weapons"></div></section><section class="card hidden" id="itemsTab"><h2>行囊</h2><div id="items"></div></section><section class="card hidden" id="questsTab"><h2>任務</h2><div id="quests"></div></section><section class="card hidden" id="recordsTab"><h2>人生紀錄</h2><div id="records"></div></section>
 <div class="row"><button id="save">手動存檔</button><button id="title">返回標題</button><button id="restart">重新開始</button></div>
 </section></main>
 <script>
@@ -46,24 +46,42 @@ const givenNames=['長風','無憂','清寒','雲舟','明月','知遠','聽雪'
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function makeName(surname=''){return (surname||pick(surnames))+pick(givenNames)}
 
+const weaponCatalog=[
+{name:'紫霞神劍',sect:'華山派',quality:'神兵',bonus:20,note:'與紫霞神功傳承相關的華山名劍'},
+{name:'倚天劍',sect:'峨嵋派',quality:'神兵',bonus:20,note:'峨嵋代表神兵，牽涉倚天舊事'},
+{name:'打狗棒',sect:'丐幫',quality:'神兵',bonus:20,note:'幫主信物，與打狗棒法相承'},
+{name:'玄鐵重劍',sect:'獨孤求敗傳承',quality:'神兵',bonus:20,note:'沉重無鋒，需具備相應臂力與根基'},
+{name:'玉簫',sect:'桃花島',quality:'傳奇',bonus:10,note:'可與簫音武學相互配合'},
+{name:'達摩禪杖',sect:'少林',quality:'傳奇',bonus:10,note:'少林杖法傳承兵器'},
+{name:'真武劍',sect:'武當派',quality:'神兵',bonus:20,note:'武當代表名劍'},
+{name:'七星劍',sect:'全真教',quality:'傳奇',bonus:10,note:'全真教傳承之劍'},
+{name:'崑崙神劍',sect:'崑崙派',quality:'傳奇',bonus:10,note:'崑崙劍派名器'},
+{name:'帝王劍',sect:'南宮世家',quality:'神兵',bonus:20,note:'南宮世家劍道傳承'},
+{name:'暴雨梨花針',sect:'唐門',quality:'神兵',bonus:20,note:'唐門頂級暗器'},
+{name:'金剛降魔杵',sect:'密宗',quality:'傳奇',bonus:10,note:'密宗護法兵器'},
+{name:'天魔劍',sect:'魔教',quality:'神兵',bonus:20,note:'魔教教主傳承象徵之一'},
+{name:'白龍刀',sect:'魔教',quality:'神兵',bonus:20,note:'魔教另一件傳奇神兵，另有持有者與傳承'},
+{name:'聖火令',sect:'明教',quality:'神兵',bonus:20,note:'明教聖火傳承信物'}
+];
 function createPlayer(name,origin){let s={根骨:50,悟性:50,臂力:50,身法:50,內息:50,福緣:50},items=[],arts=[],family='',sect='';
 if(origin==='世家'){let f=pick(families);family=f.name;name=name||makeName(f.surname)}
 if(origin==='門派'){sect=pick(ordinarySects)}
 if(origin==='隱藏門派'){sect=pick(hiddenSects)}
 if(!name)name=makeName();
 if(origin==='孤兒')s.根骨=90;if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');if(origin==='門派')arts.push({name:'門派基礎拳法',grade:'不入流',value:12,stage:'初學'});if(origin==='隱藏門派')arts.push({name:'隱門基礎武學',grade:'二流',value:28,stage:'初學'});
-return{name,origin,family,sect,age:3,year:1,month:1,day:1,stats:s,life:100,inner:100,stamina:100,items,arts,quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{}}}
+return{name,origin,family,sect,age:3,year:1,month:1,day:1,stats:s,life:100,inner:100,stamina:100,items,arts,weapons:[],quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{},magicCult:{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]}}}
 function log(t){p.records.push(p.age+'歲｜'+t);save(true)}
 function save(silent){try{localStorage.setItem(KEY,JSON.stringify(p));if(!silent)alert('存檔成功')}catch(e){if(!silent)alert('瀏覽器不允許存檔')}}
 function begin(){let o=$('origin').value;if(o==='隨機')o=randomOrigin();p=createPlayer($('name').value.trim(),o);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，出身：'+o+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
-function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();if(p.scene==='worldHub')worldHub();else if(p.scene==='storyArc'&&p.activeStory){let s=storyLibrary.find(x=>x.title===p.activeStory.title);if(s)renderStoryArc(s);else worldHub()}else scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
-function draw(){if(!p)return;$('hero').textContent=p.name;$('info').textContent=p.origin+'出身'+(p.family?'・'+p.family:'')+(p.sect?'・'+p.sect:'')+'・'+p.age+'歲・生命 '+p.life+'／內力 '+p.inner+'／體力 '+p.stamina;$('stats').innerHTML=Object.entries(p.stats).map(([k,v])=>'<div class="stat">'+k+'<b>'+v+'</b></div>').join('');$('date').textContent='江湖紀年 '+p.year+'年・'+p.month+'月・'+p.day+'日';
+function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);p.weapons=p.weapons||[];p.magicCult=p.magicCult||{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]};$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();if(p.scene==='worldHub')worldHub();else if(p.scene==='magicCult')showMagicCult();else if(p.scene==='storyArc'&&p.activeStory){let s=storyLibrary.find(x=>x.title===p.activeStory.title);if(s)renderStoryArc(s);else worldHub()}else scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
+function draw(){if(!p)return;p.weapons=p.weapons||[];$('hero').textContent=p.name;$('info').textContent=p.origin+'出身'+(p.family?'・'+p.family:'')+(p.sect?'・'+p.sect:'')+'・'+p.age+'歲・生命 '+p.life+'／內力 '+p.inner+'／體力 '+p.stamina;$('stats').innerHTML=Object.entries(p.stats).map(([k,v])=>'<div class="stat">'+k+'<b>'+v+'</b></div>').join('');$('date').textContent='江湖紀年 '+p.year+'年・'+p.month+'月・'+p.day+'日';
 let cp=p.stats.臂力*20+p.stats.根骨*20+p.stats.內息*20+p.stats.身法*20+p.stats.悟性*15+p.stats.福緣*5;$('rank').textContent=cp>=8500?'絕世高手':cp>=7000?'頂尖高手':cp>=5500?'一流高手':cp>=4000?'二流高手':cp>=2500?'三流高手':'尚未入流';
-$('arts').innerHTML=p.arts.length?p.arts.map(a=>'<div class="item"><b>'+a.name+'</b><br><span class="muted">'+a.grade+'・'+a.stage+'・武學數值 '+a.value+'</span></div>').join(''):'尚未習得武學。';$('items').innerHTML=p.items.map(x=>'<div class="item">🎒 '+x+'</div>').join('')||'行囊空空。';$('quests').innerHTML=p.quests.map(x=>'<div class="item">○ '+x+'</div>').join('');$('records').innerHTML=p.records.slice().reverse().map(x=>'<div class="log">'+x+'</div>').join('')}
-function tab(t){['story','arts','items','quests','records'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==t))}
+$('arts').innerHTML=p.arts.length?p.arts.map(a=>'<div class="item"><b>'+a.name+'</b><br><span class="muted">'+a.grade+'・'+a.stage+'・武學數值 '+a.value+'</span></div>').join(''):'尚未習得武學。';$('weapons').innerHTML=weaponCatalog.map(w=>'<div class="item"><b>'+w.name+'</b> <span class="muted">'+w.sect+'・'+w.quality+'・戰力加成 '+w.bonus+'</span><br><span class="muted">'+(p.weapons.includes(w.name)?'已取得':'尚未取得')+'｜'+w.note+'</span></div>').join('');$('items').innerHTML=p.items.map(x=>'<div class="item">🎒 '+x+'</div>').join('')||'行囊空空。';$('quests').innerHTML=p.quests.map(x=>'<div class="item">○ '+x+'</div>').join('');$('records').innerHTML=p.records.slice().reverse().map(x=>'<div class="log">'+x+'</div>').join('')}
+function tab(t){['story','arts','weapons','items','quests','records'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==t))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function change(k,n){p.stats[k]=Math.max(1,Math.min(100,p.stats[k]+n))}
 function addItem(x){if(!p.items.includes(x))p.items.push(x)}
+function addWeapon(x){p.weapons=p.weapons||[];if(!p.weapons.includes(x))p.weapons.push(x);addItem('兵器：'+x)}
 function addArt(name,grade,value){if(!p.arts.some(a=>a.name===name))p.arts.push({name,grade,value,stage:'初學'})}
 function age(n){p.age+=n;p.year+=n}
 const scenes={
@@ -152,10 +170,51 @@ const storyLibrary=[
 {text:'石門開啟後，武庫內有三條道路：藏經室、兵器窟與試煉場。每條路都只能先選一處深入。',choices:[['進入藏經室','你找到數種失傳武學的殘卷。',{item:'天外武學殘卷',stat:'悟性',n:3}],['進入兵器窟','一柄無名古劍仍然鋒利。',{item:'古劍胚',stat:'臂力',n:2}],['進入試煉場','石像突然啟動，你必須以武學應對。',{item:'試煉場通關印',stat:'根骨',n:3}],['先研究武庫規律','你發現每次進入都會改變部分機關。',{item:'武庫機關筆記',stat:'身法',n:2}]]},
 {text:'武庫深處有一面石壁，刻著「武學無主，唯人所用」。你可以帶走一份傳承，也可以封存武庫，避免它引起天下爭奪。',choices:[['取走最適合自己的傳承','你得到一份珍貴的武學傳承。',{art:'天外武庫傳承',grade:'神級',value:88,stat:'悟性',n:2}],['封存武庫入口','武庫位置成為只有你知道的秘密。',{item:'天外武庫封存令',stat:'福緣',n:3}],['公開武庫位置','天下高手蜂擁而至，江湖格局改變。',{item:'天外武庫公開情報',stat:'膽識',n:3}],['只取一件古物離開','你保留武庫秘密，也得到一件古物。',{item:'武庫古物',stat:'內息',n:2}]]}]}
 ];
+const magicCultStages=[
+{title:'第一階段・教主之子',age:3,story:'你出生於魔教總壇，是現任魔教教主的子女。父親天魔教主平日威嚴，不輕易示人；長老、護法與堂主對你的態度各不相同。有人視你為未來少主，有人已開始盤算教主更替。',choices:[
+['親近父親，請他陪伴自己','父親難得放下教務，親自陪你一段時間。',{father:{affection:8,trust:2},stat:'福緣',n:2}],
+['請護法教導基本功','護法認為你肯吃苦，開始留意你的根基。',{item:'魔教護法指點',stat:'根骨',n:2}],
+['觀察長老們的議事','你察覺長老之間並非同心。',{item:'魔教派系線索',stat:'悟性',n:2}],
+['獨自探索教主書房外廊','你看見一幅天魔劍的古圖，卻不敢擅自取走。',{item:'天魔劍古圖線索',stat:'悟性',n:3}]
+]},
+{title:'第二階段・魔教少主',age:7,story:'你逐漸長大，正式開始修習魔教武學。父親安排護法與長老教導你，但各派系都想影響你的選擇。白龍刀的下落也在教內再次引起爭論。',choices:[
+['請父親親自指點天魔神功','父親傳授你天魔神功入門心法，並提醒你不可急於求成。',{art:'天魔神功（入門）',grade:'神級',value:86,father:{trust:8,recognition:4}}],
+['跟隨護法修習天魔劍功','護法教你劍法根基，並透露天魔劍的傳承規矩。',{art:'天魔劍功',grade:'神級',value:85,item:'天魔劍傳承線索'}],
+['參加少主比武','你在同輩面前展現實力，也結識一名未來競爭者。',{stat:'臂力',n:3,item:'少主比武名冊'}],
+['暗中調查白龍刀','你發現白龍刀並不在總壇兵器庫。',{item:'白龍刀下落線索',stat:'悟性',n:3}]
+]},
+{title:'第三階段・少主之爭',age:13,story:'你已進入少年時期。魔教各堂主開始公開表態，有人支持你，有人認為教主不該讓子女繼承。你可以建立自己的支持者，也可以暫時遠離權力中心。',choices:[
+['拜訪各堂主，爭取支持','部分堂主願意觀察你的表現。',{faction:'結交堂主派',stat:'福緣',n:3,item:'堂主支持意向'}],
+['挑戰反對你的年輕高手','你以實力回應質疑，但也樹立強敵。',{stat:'臂力',n:3,item:'少主挑戰紀錄'}],
+['向父親表明自己想繼承教主','父親沒有立即答應，只要求你證明自己能承擔責任。',{father:{trust:5,recognition:8},item:'父親的考驗'}],
+['不爭權位，專心修練','你避開派系拉攏，武學根基更加穩固。',{stat:'內息',n:3,art:'天魔神掌',grade:'神級',value:85}]
+]},
+{title:'第四階段・教內風暴',age:18,story:'你成年後，魔教爆發權力危機。父親可能閉關、遭到暗算，或被長老要求交出部分權力。天魔劍與白龍刀的線索同時浮現，教內派系開始正面衝突。',choices:[
+['留在父親身邊，保護教主','你與父親共同挫敗一次暗算，父子信任大幅提升。',{father:{affection:10,trust:12,recognition:8},item:'父子同心信物'}],
+['調查長老密謀','你找到長老與外部勢力往來的證據。',{item:'長老密謀證據',stat:'悟性',n:4}],
+['奪取白龍刀，穩定教內局勢','你找到白龍刀，但持刀者要求你先通過考驗。',{weapon:'白龍刀',item:'白龍刀傳承',stat:'臂力',n:3}],
+['尋找天魔劍傳承','你找到天魔劍的藏處，但尚需父親或教內認可。',{item:'天魔劍藏處線索',stat:'福緣',n:3}]
+]},
+{title:'第五階段・教主繼承',age:18,story:'教主之位終於成為公開爭端。父親仍在位、退位或遭遇不測，會改變繼承方式。你必須面對長老、護法、堂主與其他競爭者。教主之子並不代表必然繼位。',choices:[
+['請父親正式傳位','若父親仍信任並認可你，他可能親自傳位；否則你需要先完成教內考驗。',{succession:'父親傳位',father:{recognition:12,trust:8},weapon:'天魔劍'}],
+['依教規挑戰教主或競爭者','以武力決定教主之位，勝負將改變父子關係與教內派系。',{succession:'武力奪位',stat:'臂力',n:4,weapon:'天魔劍'}],
+['取得長老與堂主推舉','你以人脈與功績取得支持，但必須承諾平衡各派利益。',{succession:'推舉登位',stat:'福緣',n:4}],
+['拒絕繼承，離開魔教','你保留自己的道路，魔教將由其他人爭奪教主之位。',{succession:'拒絕繼承',item:'教主之子令牌'}]
+]},
+{title:'第六階段・天魔君臨',age:18,story:'你已成為魔教教主。魔教開始整頓力量，武林各派也注意到這股勢力的動向。你可以選擇東征、結盟、收服門派，或先處理教內舊怨。若你沒有繼位，這段故事會轉為觀察新教主與魔教的後續發展。',choices:[
+['向正道門派發動征伐','魔教大軍出山，正道開始籌組聯盟。天下格局進入正邪大戰。',{world:'正邪大戰',item:'魔教東征令',stat:'臂力',n:4}],
+['先收服周邊門派與勢力','你以威望、談判與武力逐步擴張魔教影響。',{world:'魔教勢力擴張',item:'魔教盟約',stat:'福緣',n:4}],
+['與明教建立合作','明教不一定認同魔教理念，但願意在特定條件下合作。',{world:'魔教明教盟約',item:'明教合作密約',stat:'悟性',n:3}],
+['整頓教內，暫緩對外戰爭','你先清除內部隱患，魔教進入休養與重建。',{world:'魔教整頓',item:'教主整頓令',stat:'內息',n:3}]
+]}
+];
+function applyMagicEffect(e){if(e.stat)change(e.stat,e.n||1);if(e.item)addItem(e.item);if(e.art)addArt(e.art,e.grade||'二流',e.value||30);if(e.weapon)addWeapon(e.weapon);if(e.father){let f=p.magicCult.father;Object.keys(e.father).forEach(k=>f[k]=Math.max(0,Math.min(100,(f[k]||0)+e.father[k])))}if(e.faction)p.magicCult.faction=e.faction;if(e.succession){p.magicCult.succession=e.succession;p.magicCult.stage=e.succession==='拒絕繼承'?99:5}if(e.world)p.magicCult.world=e.world}
+function showMagicCult(){p.magicCult=p.magicCult||{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]};let m=p.magicCult,idx=Math.min(m.stage,5),d=magicCultStages[idx];p.scene='magicCult';$('chapter').textContent='魔教主線・'+d.title;$('kind').textContent='父子傳承';let father=m.father;$('story').textContent='【現任教主】'+father.name+'\n親情 '+father.affection+'｜信任 '+father.trust+'｜認可 '+father.recognition+'\n\n'+d.story+(m.succession?'\n\n目前繼承狀態：'+m.succession:'');$('choices').innerHTML='';d.choices.forEach((c,i)=>{let b=document.createElement('button');b.textContent='ABCD'[i]+'．'+c[0];b.onclick=()=>{let e=c[2];applyMagicEffect(e);m.choices.push(c[0]);if(m.stage<5&&m.succession!=='拒絕繼承')m.stage++;else if(m.stage===5)m.stage=5;log('魔教主線：'+c[0]+'。'+c[1]);save(true);draw();if(m.succession==='拒絕繼承'){$('chapter').textContent='魔教主線・離宗';$('kind').textContent='分支結束';$('story').textContent=c[1]+'\n\n你離開魔教，教主之爭由其他人物繼續。未來仍可能在江湖上再次遇見魔教勢力。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>'}else if(m.stage===5){$('chapter').textContent='魔教主線・天魔君臨';$('kind').textContent=m.succession?'教主之路':'江湖後續';$('story').textContent=c[1]+'\n\n魔教的下一步已由你的決定開啟。其他門派會依照世界歷史與NPC行動作出反應。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button><button onclick="tab(\'weapons\')">查看兵器圖錄</button>'}else showMagicCult()};$('choices').appendChild(b)});tab('story')}
+
 function worldHub(){
 p.scene='worldHub';p.activeStory=null;save(true);draw();$('chapter').textContent='江湖人生・自由闖蕩';$('kind').textContent='開放世界';$('story').textContent='你已走出童年篇章。江湖不會因為你停下腳步：門派正在爭權，高手四處行走，舊案逐漸浮現，天下局勢也會隨時間改變。\\n\\n選擇想做的事。不同故事可能因出身、物品、年齡與過往選擇而有不同發展。';$('choices').innerHTML='';
 const cats=['門派恩怨','江湖奇遇','人物情義','正邪紛爭','世家權鬥','江湖懸疑','天下風雲','隱藏傳奇'];
-cats.forEach(c=>{let b=document.createElement('button');b.textContent='尋訪故事｜'+c;b.onclick=()=>discoverStory(c);$('choices').appendChild(b)});
+cats.forEach(c=>{let b=document.createElement('button');b.textContent='尋訪故事｜'+c;b.onclick=()=>discoverStory(c);$('choices').appendChild(b)});if(p.sect==='魔教'){let mb=document.createElement('button');mb.className='primary';mb.textContent='進入魔教主線｜天魔傳承';mb.onclick=showMagicCult;$('choices').appendChild(mb)}
 [['修練一年，提升武學根基',()=>{change('根骨',1);change('悟性',1);change('內息',1);advanceTime(1);log('閉關修練一年');worldHub()}],['遊歷江湖，尋找奇遇',()=>{advanceTime(1);const s=pick(storyLibrary.filter(x=>x.cat==='江湖奇遇'));startStory(s);log('遊歷途中遇見：'+s.title)}],['打聽江湖消息',()=>{const s=pick(storyLibrary.filter(x=>x.cat!=='隱藏傳奇'));p.items.push('江湖傳聞：'+s.title);log('打聽到傳聞：'+s.title);draw();worldHub()}],['拜訪門派或重要人物',()=>{advanceTime(1);change('福緣',1);log('拜訪江湖人物，累積人脈');worldHub()}],['參加武林大會（需年滿十三歲）',()=>{if(p.age<13){alert('年滿十三歲後才能參加。');return}const s=storyLibrary.find(x=>x.title==='天下第一之爭');startStory(s)}],['查看江湖近況',()=>{let names=storyLibrary.filter(x=>!p.completedStories?.includes(x.title)).slice(0,5).map(x=>'・'+x.title).join('\\n');$('story').textContent='近期傳聞：\\n'+names+'\\n\\n你也可以繼續修練或探索。';}],['結束今日行程，休息',()=>{p.life=Math.min(100,p.life+10);p.inner=Math.min(100,p.inner+20);p.stamina=100;advanceTime(1);log('休息調養');worldHub()}]].forEach(([label,fn])=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;$('choices').appendChild(b)});
 }
 function advanceTime(years=0){p.day+=1;if(years){p.age+=years;p.year+=years;p.month=1;p.day=1}if(p.age>=70&&Math.random()<.08)p.life=Math.max(1,p.life-1)}
