@@ -53,6 +53,18 @@ nav button:first-child{border-color:#9b8053}
 .item{background:linear-gradient(110deg,#1c2b33,#121d24);border-color:#3f525b;border-radius:11px;padding:12px}
 .log{border-left-color:#c19a5a;padding:8px 12px;background:#ffffff06;border-radius:0 8px 8px 0}
 @media(max-width:480px){header{padding:28px 10px 22px}header:before,header:after{width:12%}main{padding:9px}.card{padding:14px;border-radius:13px}nav{gap:6px}nav button{padding:8px 11px;font-size:12px}.row>*{min-width:120px}}
+
+/* 故事與選項分區：上方專心閱讀，下方再做決定 */
+.story-layout{display:flex;flex-direction:column;gap:0}
+.story-panel{margin-bottom:8px;min-height:220px;border-color:#8d754f;background:linear-gradient(150deg,#202f37,#121c23)}
+.story-scroll{white-space:pre-line;min-height:150px;line-height:2.05;font-size:16px;letter-spacing:.025em;color:#f2eee3;padding:10px 2px 6px}
+.choice-panel{margin-top:8px;border-color:#4b5c63;background:linear-gradient(145deg,#18252d,#111a21)}
+.choice-panel h2{margin-bottom:4px}
+.choice-hint{margin:0 0 12px}
+.choice-panel .choices{margin-top:0}
+.choices button{min-height:52px;padding:13px 15px;border-radius:11px;background:linear-gradient(120deg,#293a43,#1a272e);border-color:#52636a;text-align:left}
+.choices button:hover{border-color:#d4b16e}
+@media(min-width:700px){.story-panel{padding:24px 26px}.story-scroll{font-size:17px;min-height:190px}.choice-panel{padding:20px 24px}}
 </style></head>
 <body>
 <header><h1>俠客行</h1><p>一念入江湖・一生皆是局</p></header>
@@ -62,12 +74,15 @@ nav button:first-child{border-color:#9b8053}
 <label>角色姓名</label><input id="name" maxlength="12" placeholder="不填則隨機生成姓名">
 <label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option>凡人</option><option>富家</option><option>世家</option><option>門派</option><option>孤兒</option><option>隱藏門派</option></select>
 <div id="sectChoiceWrap" class="sect-choice hidden"><label id="sectChoiceLabel">選擇門派</label><select id="sectChoice"></select><p class="muted" id="sectHint">可自行選擇門派，也可以交由命運安排。</p></div>
-<p class="muted setup-note">從三歲開始你的人生。出身會影響初始條件與劇情；門派出身可以自行選擇所屬門派。</p>
+<p class="muted setup-note">從三歲開始你的人生。出身會影響初始條件與劇情；門派出身可以自行選擇所屬門派；隱藏門派則隨機決定。</p>
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="top"><div><b id="hero"></b><div class="muted" id="info"></div></div><span class="tag" id="rank">初入江湖</span></div><div class="stats" id="stats"></div><p class="muted" id="date"></p></div>
 <nav><button data-tab="story">劇情</button><button data-tab="arts">武學</button><button data-tab="weapons">兵器</button><button data-tab="items">行囊</button><button data-tab="quests">任務</button><button data-tab="records">紀錄</button></nav>
-<section class="card" id="storyTab"><div class="top"><h2 id="chapter">第一章</h2><span class="tag" id="kind">主線</span></div><div id="story"></div><div class="choices" id="choices"></div></section>
+<section id="storyTab" class="story-layout">
+<section class="card story-panel"><div class="top"><h2 id="chapter">第一章</h2><span class="tag" id="kind">主線</span></div><div class="story-scroll" id="story"></div></section>
+<section class="card choice-panel"><h2>你的選擇</h2><p class="muted choice-hint">仔細閱讀眼前的情況，再決定下一步。</p><div class="choices" id="choices"></div></section>
+</section>
 <section class="card hidden" id="artsTab"><h2>武學圖錄</h2><div id="arts"></div></section><section class="card hidden" id="weaponsTab"><h2>兵器圖錄</h2><p class="muted">兵器品質加成：神兵 +20、傳奇 +10、精良 +5、一般 +1。圖錄列出江湖傳聞與已取得兵器。</p><div id="weapons"></div></section><section class="card hidden" id="itemsTab"><h2>行囊</h2><div id="items"></div></section><section class="card hidden" id="questsTab"><h2>任務</h2><div id="quests"></div></section><section class="card hidden" id="recordsTab"><h2>人生紀錄</h2><div id="records"></div></section>
 <div class="row"><button id="save">手動存檔</button><button id="title">返回標題</button><button id="restart">重新開始</button></div>
 </section></main>
@@ -111,12 +126,11 @@ function log(t){p.records.push(p.age+'歲｜'+t);save(true)}
 function save(silent){try{localStorage.setItem(KEY,JSON.stringify(p));if(!silent)alert('存檔成功')}catch(e){if(!silent)alert('瀏覽器不允許存檔')}}
 function updateSectChoice(){
  const origin=$('origin').value,wrap=$('sectChoiceWrap'),select=$('sectChoice'),label=$('sectChoiceLabel'),hint=$('sectHint');
- if(origin!=='門派'&&origin!=='隱藏門派'){wrap.classList.add('hidden');return}
+ if(origin!=='門派'){wrap.classList.add('hidden');return}
  wrap.classList.remove('hidden');
- const list=origin==='隱藏門派'?hiddenSects:ordinarySects;
- label.textContent=origin==='隱藏門派'?'選擇隱藏門派':'選擇門派';
- hint.textContent=origin==='隱藏門派'?'隱藏門派出身：可選魔教、日月神教、逍遙派、明教、密宗或星宿。':'門派出身：可從江湖門派與世家勢力中自行選擇。';
- select.innerHTML='<option value="">隨機分配</option>'+list.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+ label.textContent='選擇門派';
+ hint.textContent='門派出身可以自行選擇所屬勢力；選擇隨機分配則由命運決定。隱藏門派出身仍然完全隨機。';
+ select.innerHTML='<option value="">隨機分配</option>'+ordinarySects.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
 }
 $('origin').addEventListener('change',updateSectChoice);
 updateSectChoice();
@@ -148,8 +162,13 @@ town:{title:'第七章・城鎮暗流',text:()=>'城鎮裡流傳著一份失蹤�
 faction:{title:'第七章・師門風雲',text:()=>'師門或家族內部正為一項重要資源爭執。有人希望你站隊，也有人提醒你不要捲入派系鬥爭。',opts:[['支持師長，接受派系任務',()=>addItem('師門信物'),'end'],['保持中立，專心修行',()=>change('內息',2),'end'],['暗中調查爭端原因',()=>addItem('派系密信'),'end'],['離開勢力，自由行走',()=>change('身法',2),'end']]},
 wander:{title:'第七章・荒道奇遇',text:()=>'荒道上有一座被藤蔓遮掩的石亭。亭中有個破舊木匣，附近卻留有新鮮腳印。',opts:[['直接打開木匣',()=>addItem('古舊丹藥'),'end'],['查看腳印與環境',()=>addItem('石亭暗道線索'),'end'],['沿腳印追查來人',()=>addItem('陌生高手的行蹤'),'end'],['不碰木匣，繼續趕路',()=>change('內息',1),'end']]},
 side:{title:'第七章・未了的人情',text:()=>'你想起一路上遇見的人與尚未完成的承諾。有人情尚未償還，也有線索還未查清。',opts:[['整理手上線索',()=>addItem('線索整理紀錄'),'end'],['尋找曾幫助過你的人',()=>change('福緣',3),'end'],['閉關苦練一年',()=>{change('內息',2);age(1)},'end'],['直接前往城鎮',()=>change('身法',1),'end']]},
-end:{title:'第八章・江湖初局',text:()=>'你終於踏入更大的江湖。眼前線索尚未拼湊完整，但你已明白：這場風波並非單一仇殺，而是一段被刻意掩埋的江湖歷史。\n\n第一篇章暫告一段落。你可以繼續探索，查看武學與物品，並保存目前人生。',opts:[['繼續追查舊案',()=>addItem('後續調查方向'),'continue'],['先提升實力',()=>{change('根骨',1);change('內息',1)},'continue'],['回原勢力尋求支援',()=>change('福緣',2),'continue'],['完成本篇，記錄人生',()=>{},'done']]},
-continue:{title:'第九章・新的旅途',text:()=>'你已正式踏入江湖。前方還有門派恩怨、正邪大戰、奇遇傳承與更多人物等待相遇。你可以繼續修行，讓這段人生延續下去。',opts:[['繼續修行一年',()=>{change('根骨',1);change('悟性',1);age(1)},'continue'],['整理武學與物品',()=>{},'continue'],['暫時告一段落',()=>{},'done']]}
+end:{title:'第八章・江湖初局',text:()=>'你終於踏入更大的江湖。眼前線索尚未拼湊完整，但你已明白：這場風波並非單一仇殺，而是一段被刻意掩埋的江湖歷史。\n\n然而，木牌、失蹤名冊與師門舊事之間仍有許多矛盾。你決定在正式闖蕩前，再追查一段時間。',opts:[['沿著木牌線索追查',()=>addItem('後續調查方向'),'oldCase'],['回師門查清派系爭端',()=>addItem('師門後續調查'),'sectAfter'],['循著荒道腳印尋找高手',()=>addItem('荒道追蹤線索'),'wanderAfter'],['回頭尋找雨夜受傷之人',()=>addItem('雨夜人物線索'),'personAfter']]},
+oldCase:{title:'第九章・名冊背後',text:()=>'你循著木牌上的刻痕，找到城郊一間早已歇業的鏢局。門窗積滿灰塵，櫃檯底下卻有近期留下的鞋印。你在暗格中找到半本舊帳，記載多年前一批失蹤人口曾被秘密轉送。帳冊最後一頁，寫著一個你從未聽過的門派暗號。\n\n正當你準備離開，屋外傳來馬蹄聲。有人也在找這本帳冊。',opts:[['帶走帳冊，立刻離開',()=>{addItem('鏢局舊帳');change('身法',2)},'climax'],['躲在暗處，查明來者身分',()=>{addItem('神秘追查者情報');change('悟性',2)},'climax'],['出面詢問對方來意',()=>{addItem('陌生人的口信');change('福緣',2)},'climax'],['放棄帳冊，先保全自己',()=>change('身法',3),'climax']]},
+sectAfter:{title:'第九章・山門夜議',text:()=>'你回到原本的勢力，發現那場爭端並未平息。夜裡，幾名長輩在偏殿密談，談話中提到一份被藏起來的名單。有人主張將名單交給外人，有人卻認為名單一旦曝光，整個門派都會陷入危機。你站在門外，聽見自己的名字也出現在談話之中。',opts:[['敲門，坦然詢問自己的名字',()=>{addItem('山門夜議紀錄');change('膽識',2)},'climax'],['繼續偷聽，記下完整內容',()=>{addItem('門派秘密名單');change('悟性',2)},'climax'],['悄悄離開，尋找可信任的師兄',()=>{addItem('師兄的承諾');change('福緣',2)},'climax'],['將消息告知掌門或家主',()=>{addItem('長輩信任');change('根骨',2)},'climax']]},
+wanderAfter:{title:'第九章・荒道來客',text:()=>'你沿著石亭外的新鮮腳印走入山谷。天色漸暗，前方瀑布後傳出兵刃相擊的聲音。兩名高手正在爭奪一只木匣，其中一人身受重傷，另一人卻似乎刻意留手。你看見木匣上刻著與雨夜木牌相似的紋路。',opts:[['出手救下受傷之人',()=>{addItem('受傷高手的人情');change('臂力',2)},'climax'],['等待兩人分出勝負',()=>{addItem('高手交戰情報');change('悟性',2)},'climax'],['趁亂取走木匣',()=>addItem('神秘木匣'),'climax'],['悄然退去，記住此地',()=>{addItem('山谷位置圖');change('身法',2)},'climax']]},
+personAfter:{title:'第九章・故人未遠',text:()=>'你四處打聽雨夜傷者的下落，最後在城外藥鋪找到一名替人送藥的少年。他認得你描述的木牌，卻不肯多說，只說那名傷者曾救過他的性命。少年交給你一封沒有封口的信，信中提到「不要相信第一個向你伸手的人」。',opts:[['讀完信件，記下每個細節',()=>{addItem('雨夜密信');change('悟性',2)},'climax'],['將信交還少年，取得信任',()=>{addItem('少年信任');change('福緣',3)},'climax'],['追問傷者如今身在何處',()=>addItem('傷者藏身地點'),'climax'],['不再追問，尊重他的選擇',()=>change('內息',2),'climax']]},
+climax:{title:'第十章・暗潮將起',text:()=>'幾條線索最終指向同一個名字：一個早已從江湖名冊上消失的組織。你還沒有足夠力量揭開全部真相，但已被捲入這場暗潮。當夜，一封匿名信送到你手中，邀你在三日後前往城外古渡。信末只有一句話：「帶上你知道的一切，否則下一個失蹤的便是你。」\n\n這一次，你不能只靠好奇心行事。你需要決定如何面對即將到來的危險。',opts:[['準備證據，按時赴約',()=>{addItem('古渡赴約信');change('悟性',2)},'continue'],['先尋找可靠同伴',()=>{addItem('同行邀約');change('福緣',2)},'continue'],['暗中佈局，反查送信之人',()=>{addItem('匿名信追查線索');change('身法',2)},'continue'],['暫避風頭，先提升實力',()=>{change('根骨',2);change('內息',2)},'continue']]},
+continue:{title:'第十一章・新的旅途',text:()=>'古渡的約定只是更大風波的開端。你已經有了自己的線索、人情與仇怨。從此以後，你不再只是被動等待命運安排，而是能夠主動選擇要追尋的道路。\n\n門派、世家、正邪勢力與隱世高手都在江湖中各自行動。你可以自由闖蕩，也能沿著過去留下的線索，逐步改變這個世界。',opts:[['正式踏入江湖',()=>{},'continue'],['先整理目前的線索與收穫',()=>{},'continue'],['回頭拜訪曾幫助過你的人',()=>{change('福緣',1)},'continue']]}
 };
 
 const storyLibrary=[
