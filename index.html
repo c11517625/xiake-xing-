@@ -18,14 +18,51 @@ nav{display:flex;gap:7px;overflow:auto;margin:10px 0}nav button{white-space:nowr
 #story{white-space:pre-line;min-height:130px;line-height:1.9}.choices{display:grid;grid-template-columns:1fr;gap:8px;margin-top:15px}.choices button{text-align:left;line-height:1.55}
 .item{background:#131d25;border:1px solid #344550;border-radius:9px;padding:10px;margin:7px 0;font-size:14px}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}.log{border-left:2px solid #806b48;padding-left:10px;margin:9px 0;font-size:13px}
 @media(min-width:600px){.choices{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(6,1fr)}}
+
+/* 江湖美術更新：更清晰的層次、金色裝飾與手機版觸控區 */
+:root{--bg:#0b1117;--panel:#17232c;--line:#53616a;--gold:#e7c783;--muted:#aab8c1;--text:#f4f0e6}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#4a3a25 0%,#202c32 30%,#0b1117 72%);background-attachment:fixed}
+header{position:relative;overflow:hidden;padding:34px 16px 27px;background:linear-gradient(120deg,#101820,#26343b 50%,#101820);border-bottom:1px solid #8d7148}
+header:before,header:after{content:"";position:absolute;top:50%;width:24%;height:1px;background:linear-gradient(90deg,transparent,#b99a61,transparent)}
+header:before{left:3%}header:after{right:3%}
+h1{font-family:"Noto Serif TC",serif;text-shadow:0 3px 18px #d4ae6840;letter-spacing:.55em;padding-left:.55em;font-size:clamp(28px,7vw,38px)}
+header p{letter-spacing:.28em;margin-top:10px}
+main{max-width:900px;padding:16px}
+.card{background:linear-gradient(145deg,#1c2a33f5,#121d25f5);border:1px solid #52616a;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 32px #0006,inset 0 1px #ffffff0a}
+h2{font-family:"Noto Serif TC",serif;letter-spacing:.12em;font-size:19px}
+button{background:linear-gradient(145deg,#33434b,#202d35);border-color:#65747a;transition:transform .15s,border-color .15s,filter .15s}
+button:active{transform:scale(.985)}button:hover{border-color:var(--gold);filter:brightness(1.12)}
+button.primary{background:linear-gradient(135deg,#8c6b37,#604624);border-color:#e3c17d;color:#fff6e4;font-weight:700}
+input,select{background:#0d171e;border-color:#596a72}
+.setup-card{max-width:680px;margin:22px auto;padding:clamp(18px,5vw,32px);border-color:#9b8053;background:linear-gradient(155deg,#26343a,#121b21 68%)}
+.setup-mark{text-align:center;color:#d9b875;letter-spacing:.35em;font-size:12px;margin-bottom:12px}
+.setup-card h2{text-align:center;font-size:25px;margin-bottom:3px}
+.setup-lead{text-align:center;color:#d6c39c;margin:0 0 22px;letter-spacing:.12em}
+.setup-note{margin:18px 0;line-height:1.8}
+.sect-choice{padding:12px 14px;margin-top:12px;border:1px solid #8a7048;border-radius:12px;background:#0d171ebd}
+#sectHint{margin:7px 0 0}
+#game>.card:first-child{border-color:#8c744d;background:linear-gradient(120deg,#26353c,#17232a)}
+#hero{font-family:"Noto Serif TC",serif;font-size:22px;color:#f2d69b;letter-spacing:.08em}
+.stat{background:linear-gradient(145deg,#1b2a32,#111b22);border-color:#455861}
+.stat b{font-size:19px}
+.tag{background:#352d20;color:#f0d39a;border-color:#94784d}
+nav{padding:5px 1px 9px;scrollbar-width:thin}
+nav button{background:#17232b;border-color:#43545d}
+nav button:first-child{border-color:#9b8053}
+#story{line-height:2;letter-spacing:.025em}
+.item{background:linear-gradient(110deg,#1c2b33,#121d24);border-color:#3f525b;border-radius:11px;padding:12px}
+.log{border-left-color:#c19a5a;padding:8px 12px;background:#ffffff06;border-radius:0 8px 8px 0}
+@media(max-width:480px){header{padding:28px 10px 22px}header:before,header:after{width:12%}main{padding:9px}.card{padding:14px;border-radius:13px}nav{gap:6px}nav button{padding:8px 11px;font-size:12px}.row>*{min-width:120px}}
 </style></head>
 <body>
 <header><h1>俠客行</h1><p>一念入江湖・一生皆是局</p></header>
 <main>
-<section id="setup" class="card"><h2>踏入江湖</h2>
+<section id="setup" class="card setup-card">
+<div class="setup-mark">✦　江 湖 人 生　✦</div><h2>踏入江湖</h2><p class="setup-lead">一念入江湖，一生皆是局。</p>
 <label>角色姓名</label><input id="name" maxlength="12" placeholder="不填則隨機生成姓名">
 <label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option>凡人</option><option>富家</option><option>世家</option><option>門派</option><option>孤兒</option><option>隱藏門派</option></select>
-<p class="muted">從三歲開始你的人生。出身會影響初始條件與劇情；選擇將留下紀錄，部分事件會依物品與經歷改變。</p>
+<div id="sectChoiceWrap" class="sect-choice hidden"><label id="sectChoiceLabel">選擇門派</label><select id="sectChoice"></select><p class="muted" id="sectHint">可自行選擇門派，也可以交由命運安排。</p></div>
+<p class="muted setup-note">從三歲開始你的人生。出身會影響初始條件與劇情；門派出身可以自行選擇所屬門派。</p>
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="top"><div><b id="hero"></b><div class="muted" id="info"></div></div><span class="tag" id="rank">初入江湖</span></div><div class="stats" id="stats"></div><p class="muted" id="date"></p></div>
@@ -63,16 +100,27 @@ const weaponCatalog=[
 {name:'白龍刀',sect:'魔教',quality:'神兵',bonus:20,note:'魔教另一件傳奇神兵，另有持有者與傳承'},
 {name:'聖火令',sect:'明教',quality:'神兵',bonus:20,note:'明教聖火傳承信物'}
 ];
-function createPlayer(name,origin){let s={根骨:50,悟性:50,臂力:50,身法:50,內息:50,福緣:50},items=[],arts=[],family='',sect='';
+function createPlayer(name,origin,chosenSect=''){let s={根骨:50,悟性:50,臂力:50,身法:50,內息:50,福緣:50},items=[],arts=[],family='',sect='';
 if(origin==='世家'){let f=pick(families);family=f.name;name=name||makeName(f.surname)}
-if(origin==='門派'){sect=pick(ordinarySects)}
-if(origin==='隱藏門派'){sect=pick(hiddenSects)}
+if(origin==='門派'){sect=ordinarySects.includes(chosenSect)?chosenSect:pick(ordinarySects)}
+if(origin==='隱藏門派'){sect=hiddenSects.includes(chosenSect)?chosenSect:pick(hiddenSects)}
 if(!name)name=makeName();
 if(origin==='孤兒')s.根骨=90;if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');if(origin==='門派')arts.push({name:'門派基礎拳法',grade:'不入流',value:12,stage:'初學'});if(origin==='隱藏門派')arts.push({name:'隱門基礎武學',grade:'二流',value:28,stage:'初學'});
 return{name,origin,family,sect,age:3,year:1,month:1,day:1,stats:s,life:100,inner:100,stamina:100,items,arts,weapons:[],quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{},magicCult:{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]}}}
 function log(t){p.records.push(p.age+'歲｜'+t);save(true)}
 function save(silent){try{localStorage.setItem(KEY,JSON.stringify(p));if(!silent)alert('存檔成功')}catch(e){if(!silent)alert('瀏覽器不允許存檔')}}
-function begin(){let o=$('origin').value;if(o==='隨機')o=randomOrigin();p=createPlayer($('name').value.trim(),o);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，出身：'+o+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
+function updateSectChoice(){
+ const origin=$('origin').value,wrap=$('sectChoiceWrap'),select=$('sectChoice'),label=$('sectChoiceLabel'),hint=$('sectHint');
+ if(origin!=='門派'&&origin!=='隱藏門派'){wrap.classList.add('hidden');return}
+ wrap.classList.remove('hidden');
+ const list=origin==='隱藏門派'?hiddenSects:ordinarySects;
+ label.textContent=origin==='隱藏門派'?'選擇隱藏門派':'選擇門派';
+ hint.textContent=origin==='隱藏門派'?'隱藏門派出身：可選魔教、日月神教、逍遙派、明教、密宗或星宿。':'門派出身：可從江湖門派與世家勢力中自行選擇。';
+ select.innerHTML='<option value="">隨機分配</option>'+list.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+}
+$('origin').addEventListener('change',updateSectChoice);
+updateSectChoice();
+function begin(){let o=$('origin').value;if(o==='隨機')o=randomOrigin();let chosen=$('sectChoiceWrap').classList.contains('hidden')?'':$('sectChoice').value;p=createPlayer($('name').value.trim(),o,chosen);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，出身：'+o+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
 function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);p.weapons=p.weapons||[];p.magicCult=p.magicCult||{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]};$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();if(p.scene==='worldHub')worldHub();else if(p.scene==='magicCult')showMagicCult();else if(p.scene==='storyArc'&&p.activeStory){let s=storyLibrary.find(x=>x.title===p.activeStory.title);if(s)renderStoryArc(s);else worldHub()}else scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
 function draw(){if(!p)return;p.weapons=p.weapons||[];$('hero').textContent=p.name;$('info').textContent=p.origin+'出身'+(p.family?'・'+p.family:'')+(p.sect?'・'+p.sect:'')+'・'+p.age+'歲・生命 '+p.life+'／內力 '+p.inner+'／體力 '+p.stamina;$('stats').innerHTML=Object.entries(p.stats).map(([k,v])=>'<div class="stat">'+k+'<b>'+v+'</b></div>').join('');$('date').textContent='江湖紀年 '+p.year+'年・'+p.month+'月・'+p.day+'日';
 let cp=p.stats.臂力*20+p.stats.根骨*20+p.stats.內息*20+p.stats.身法*20+p.stats.悟性*15+p.stats.福緣*5;$('rank').textContent=cp>=8500?'絕世高手':cp>=7000?'頂尖高手':cp>=5500?'一流高手':cp>=4000?'二流高手':cp>=2500?'三流高手':'尚未入流';
