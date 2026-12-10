@@ -95,15 +95,14 @@ nav button:first-child{border-color:#9b8053}
 <div class="setup-mark">✦　江 湖 人 生　✦</div><h2>踏入江湖</h2><p class="setup-lead">一念入江湖，一生皆是局。</p>
 <label>角色性別</label><select id="gender"><option value="男">男</option><option value="女">女</option></select>
 <label>角色姓名</label><input id="name" maxlength="12" placeholder="不填則隨機生成姓名">
-<label>選擇天賦</label><select id="talent"><option value="">請選擇天賦</option><option>一眼通神</option><option>武學複製能力</option><option>天命眷顧</option><option>乾坤洞察</option><option>極強根骨</option></select>
-<p class="muted">天賦效果依既有設定：一眼通神可使取得的武學直接達到返璞歸真；武學複製能力可複製武學，熟練度從初學開始。其他天賦依原設定影響機緣或根骨。</p>
-<section class="item" id="attributeSetup"><b>六大能力分配</b><p class="muted">共有 60 點，請自行分配，六項合計必須剛好 60 點。</p><div id="attributeInputs" class="stats"></div><p id="pointsLeft" class="muted">剩餘點數：60</p></section>
-<label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option>凡人</option><option>富家</option><option>世家</option><option>門派</option><option>孤兒</option></select>
+<section class="item" id="talentPanel"><b>先天天賦</b><p class="muted">新人生開始時，系統會依出身、門派階級抽取 5 個不重複天賦，抽完一次公布。</p><div id="talentPreview" class="muted">尚未抽取；孤兒固定擁有「極強根骨」。</div></section>
+<section class="item" id="attributeSetup"><b>六大能力分配</b><p class="muted" id="attributePointsHint">共有 60 點，請自行分配，六項合計必須剛好 60 點。</p><div id="attributeInputs" class="stats"></div><p id="pointsLeft" class="muted">剩餘點數：60</p></section>
+<label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option>凡人</option><option>富家</option><option>世家</option><option>門派</option><option>孤兒</option></select><p class="muted" id="originHint">隨機出身預覽會先決定結果，方便分配正確點數。</p>
 <div id="sectChoiceWrap" class="sect-choice hidden"><label id="sectChoiceLabel">選擇門派</label><select id="sectChoice"></select><p class="muted" id="sectHint">可自行選擇門派，也可以交由命運安排。</p></div>
 <p class="muted setup-note">從三歲開始你的人生。出身會影響初始條件與劇情；門派出身可選擇所有一般門派與世家。魔教僅能透過隨機出身取得。</p>
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
 <section id="game" class="hidden">
-<div class="card"><div class="top"><div><b id="hero"></b><div class="muted" id="info"></div></div><span class="tag" id="rank">初入江湖</span></div><div class="stats" id="stats"></div><div id="powerSummary" class="item"></div><div id="resources"></div><p class="muted" id="date"></p></div>
+<div class="card"><div class="top"><div><b id="hero"></b><div class="muted" id="info"></div><div class="muted" id="talentSummary"></div></div><span class="tag" id="rank">初入江湖</span></div><div class="stats" id="stats"></div><div id="powerSummary" class="item"></div><div id="resources"></div><p class="muted" id="date"></p></div>
 <section id="quickActions" aria-label="快速行動"><div class="quick-rest-copy"><b>調息恢復</b><span>打坐休息可恢復血量、氣血與體力</span></div><button class="primary" id="quickRest" type="button">打坐休息</button></section>
 <nav><button data-tab="story">劇情</button><button data-tab="arts">武學</button><button data-tab="weapons">兵器</button><button data-tab="items">行囊</button><button data-tab="quests">任務</button><button data-tab="goals">人生目標</button><button data-tab="records">紀錄</button></nav>
 <section id="storyTab" class="story-layout">
@@ -117,14 +116,92 @@ nav button:first-child{border-color:#9b8053}
 const $=id=>document.getElementById(id),KEY='xiake-xing-save-v1';let p=null;
 const originWeights=[['凡人',35],['富家',20],['世家',18],['門派',19],['孤兒',8]];
 function randomOrigin(){let n=Math.random()*100;for(const [v,w] of originWeights){n-=w;if(n<0)return v}return'凡人'}
+let randomOriginPreview=randomOrigin();
+function currentSetupOrigin(){return $('origin').value==='隨機'?randomOriginPreview:$('origin').value}
+function updateRandomOriginHint(){const o=currentSetupOrigin();$('originHint').textContent=$('origin').value==='隨機'?'隨機出身預覽：'+o+'；本次需分配 '+(o==='孤兒'?120:60)+' 點。按下開始前不會再次抽取。':'目前出身：'+o+'；需分配 '+(o==='孤兒'?120:60)+' 點。'}
 const allSects=['華山派','古墓派','全真教','明教','武當派','峨嵋派','段氏','慕容世家','南宮世家','逍遙派','星宿派','雪山派','青城派','桃花島','丐幫','崆峒派','崑崙派','衡山派','嵩山派','終南派','少林派','恆山派','日月神教','密宗','歐陽世家','唐門','魔教'];
 const selectableSects=allSects.filter(x=>x!=='魔教');
 const sectTierOdds=[['T0',10],['T1',30],['T1.5',40],['T2',70]];
+const familyTierMap={'段氏世家':'T1','段氏':'T1','南宮世家':'T1','慕容世家':'T1','唐門世家':'T1.5','唐門':'T1.5','歐陽世家':'T1.5','歐陽':'T1.5'};
+const hiddenSects=['魔教','日月神教','逍遙派','明教','密宗','星宿派'];
 const families=[{name:'南宮世家',surname:'南宮'},{name:'慕容世家',surname:'慕容'},{name:'歐陽世家',surname:'歐陽'},{name:'段氏世家',surname:'段'},{name:'唐門世家',surname:'唐'}];
 const surnames=['林','沈','顧','蘇','葉','楚','陸','謝','江','蕭','柳','秦','周','慕容','南宮','歐陽'];
 const givenNames=['長風','無憂','清寒','雲舟','明月','知遠','聽雪','千行','問天','照影','玄策','星河','若塵','承安'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function makeName(surname=''){return (surname||pick(surnames))+pick(givenNames)}
+const rarityOrder=['禁忌','神級','天才','傳奇','優秀','尚可','一般'];
+const talentCatalog=[
+{name:'一眼通神',rarity:'禁忌',effect:'取得任何武學（包含神功）後，熟練度直接達到返璞歸真。'},
+{name:'不破不立',rarity:'禁忌',effect:'死亡後進入下一世時，六大基本能力各增加 30 點。'},
+{name:'時間逆轉',rarity:'禁忌',effect:'每一世最多使用 3 次，逆轉時間會付出修為倒退的代價。'},
+{name:'逆天戰意',rarity:'禁忌',effect:'面對實力高於自己的敵人時，戰鬥能力獲得提升。'},
+{name:'萬法歸一',rarity:'禁忌',effect:'可將不同武學融會貫通，開啟武學融合的特殊可能。'},
+{name:'戰神之軀',rarity:'神級',effect:'進入戰鬥時，六大基本能力各增加 15 點。'},
+{name:'不敗戰意',rarity:'神級',effect:'生命越低，攻擊與防禦能力越強。'},
+{name:'武道本能',rarity:'神級',effect:'可複製他人武學並永久收錄，複製後熟練度從初學開始。'},
+{name:'萬法不侵',rarity:'神級',effect:'大幅降低內功、毒功及特殊武學效果造成的影響。'},
+{name:'先天聖體',rarity:'神級',effect:'根骨與內息的成長潛力大幅提高。'},
+{name:'極強根骨',rarity:'天才',effect:'孤兒出身固定天賦，代表異於常人的根骨資質。'},
+{name:'天命眷顧',rarity:'天才',effect:'提高奇遇與特殊事件的觸發機會。'},
+{name:'乾坤洞察',rarity:'天才',effect:'更容易察覺附近機遇、秘境與傳承入口。'},
+{name:'天生神力',rarity:'天才',effect:'臂力成長潛力與力量上限提高。'},
+{name:'武道天眼',rarity:'天才',effect:'更容易看穿武學招式與對手的破綻。'},
+{name:'劍心通明',rarity:'傳奇',effect:'修習劍法時更容易領悟招式，劍法熟練成長提高。'},
+{name:'百脈俱通',rarity:'傳奇',effect:'內息運行順暢，修習內功時成長提高。'},
+{name:'過目不忘',rarity:'傳奇',effect:'讀書、觀摩武學後不易遺忘，悟性相關成長提高。'},
+{name:'百毒不侵',rarity:'傳奇',effect:'大幅降低毒物與毒功造成的負面效果。'},
+{name:'輕身如燕',rarity:'傳奇',effect:'輕功修習與閃避能力獲得提升。'},
+{name:'筋骨強健',rarity:'優秀',effect:'根骨成長略微提高，受傷後恢復較快。'},
+{name:'悟性過人',rarity:'優秀',effect:'參悟武學與讀書時，悟性成長提高。'},
+{name:'內息綿長',rarity:'優秀',effect:'內息修習效率提高，氣血運行更加穩定。'},
+{name:'身法靈巧',rarity:'優秀',effect:'身法訓練效率提高，行動更加靈活。'},
+{name:'耳聰目明',rarity:'優秀',effect:'更容易察覺周遭動靜與隱藏線索。'},
+{name:'勤學苦練',rarity:'尚可',effect:'日常練習獲得的熟練成長略微提高。'},
+{name:'沉穩心性',rarity:'尚可',effect:'面對壓力與危險時較不容易受到干擾。'},
+{name:'敏銳直覺',rarity:'尚可',effect:'探索時更容易留意異常與危險。'},
+{name:'天生耐力',rarity:'尚可',effect:'體力消耗略微降低。'},
+{name:'江湖熟稔',rarity:'尚可',effect:'與江湖人物交流時較容易取得有用消息。'},
+{name:'身強體健',rarity:'一般',effect:'身體素質普通偏佳，日常恢復略有提升。'},
+{name:'記憶尚佳',rarity:'一般',effect:'記憶力不錯，讀書時略有幫助。'},
+{name:'勤勉好學',rarity:'一般',effect:'日常練習略有額外收穫。'},
+{name:'小有福運',rarity:'一般',effect:'偶爾能遇到小型好運與便利。'},
+{name:'善於觀察',rarity:'一般',effect:'能注意到一些容易被忽略的細節。'}
+];
+const talentOdds={
+'T0':[5,20,30,25,12,6,2],
+'T1':[3,12,25,30,15,10,5],
+'T1.5':[1,6,18,30,22,15,8],
+'T2':[0,3,14,28,23,17,15],
+'COMMON':[0,0,8,22,28,25,17]
+};
+function blendOdds(a,b,wa,wb){return a.map((v,i)=>(v*wa+b[i]*wb)/(wa+wb))}
+function getTalentProfile(origin,family,sect){
+ if(origin==='孤兒')return{tier:'T0',odds:talentOdds.T0};
+ const named=familyTierMap[family]||familyTierMap[sect];
+ if(origin==='世家'&&named)return{tier:named,odds:talentOdds[named]};
+ if(named)return{tier:named,odds:talentOdds[named]};
+ if(hiddenSects.includes(sect))return{tier:'T0–T1',odds:blendOdds(talentOdds.T0,talentOdds.T1,10,30)};
+ if(origin==='門派')return{tier:'T1.5–T2',odds:blendOdds(talentOdds['T1.5'],talentOdds.T2,40,70)};
+ return{tier:'凡人／富家',odds:talentOdds.COMMON};
+}
+function weightedPick(items,weights){let total=weights.reduce((a,b)=>a+b,0),n=Math.random()*total;for(let i=0;i<items.length;i++){n-=weights[i];if(n<0)return items[i]}return items[items.length-1]}
+function rollTalents(profile,isOrphan=false){
+ const selected=[];
+ if(isOrphan)selected.push(talentCatalog.find(t=>t.name==='極強根骨'));
+ while(selected.length<5){
+  const rarity=weightedPick(rarityOrder,profile.odds);
+  let candidates=talentCatalog.filter(t=>t.rarity===rarity&&!selected.some(x=>x.name===t.name));
+  if(rarity==='禁忌'&&selected.some(t=>t.rarity==='禁忌'))candidates=[];
+  if(rarity==='神級'&&selected.filter(t=>t.rarity==='神級').length>=3)candidates=[];
+  if(!candidates.length){
+   candidates=talentCatalog.filter(t=>!selected.some(x=>x.name===t.name)&&!(t.rarity==='禁忌'&&selected.some(x=>x.rarity==='禁忌'))&&!(t.rarity==='神級'&&selected.filter(x=>x.rarity==='神級').length>=3));
+  }
+  if(!candidates.length)break;
+  selected.push({...weightedPick(candidates,candidates.map(()=>1))});
+ }
+ return selected;
+}
+
 
 const weaponCatalog=[
 {name:'紫霞神劍',sect:'華山派',quality:'神兵',bonus:20,note:'與紫霞神功傳承相關的華山名劍'},
@@ -143,12 +220,13 @@ const weaponCatalog=[
 {name:'白龍刀',sect:'魔教',quality:'神兵',bonus:20,note:'魔教另一件傳奇神兵，另有持有者與傳承'},
 {name:'聖火令',sect:'明教',quality:'神兵',bonus:20,note:'明教聖火傳承信物'}
 ];
-function createPlayer(name,origin,chosenSect='',gender='男',talent='',allocatedStats=null){let s=allocatedStats||{根骨:10,悟性:10,臂力:10,身法:10,內息:10,福緣:10},items=[],arts=[],family='',sect='';
+function createPlayer(name,origin,chosenSect='',gender='男',allocatedStats=null){let s=allocatedStats||{根骨:10,悟性:10,臂力:10,身法:10,內息:10,福緣:10},items=[],arts=[],family='',sect='';
 if(origin==='世家'){let f=pick(families);family=f.name;name=name||makeName(f.surname)}
 if(origin==='門派'){sect=chosenSect==='__RANDOM_ORIGIN__'?pick(allSects):(selectableSects.includes(chosenSect)?chosenSect:pick(selectableSects))}
 if(!name)name=makeName();
 if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');// 門派出身只代表身分，不會自動習得武功；需透過師長指導或劇情正式學習。
-return{name,gender,talents:talent?[talent]:[],origin,family,sect,age:3,elapsedDays:0,year:1,month:1,day:1,stats:s,life:100,blood:100,bloodMax:100,qiBlood:100,qiBloodMax:100,inner:100,stamina:20,staminaMax:20,items,arts,weapons:[],quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{},goal:null,mentor:null,rival:null,jianghuNews:['新一代江湖人物正在各地嶄露頭角。'],magicCult:{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]}}}
+const talentProfile=getTalentProfile(origin,family,sect),talentDetails=rollTalents(talentProfile,origin==='孤兒');
+return{name,gender,talents:talentDetails.map(t=>t.name),talentDetails,talentTier:talentProfile.tier,origin,family,sect,age:3,elapsedDays:0,year:1,month:1,day:1,stats:s,life:100,blood:100,bloodMax:100,qiBlood:100,qiBloodMax:100,inner:100,stamina:20,staminaMax:20,items,arts,weapons:[],quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{},goal:null,mentor:null,rival:null,jianghuNews:['新一代江湖人物正在各地嶄露頭角。'],magicCult:{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]}}}
 function log(t){p.records.push(p.age+'歲｜'+t);save(true)}
 function save(silent){try{localStorage.setItem(KEY,JSON.stringify(p));if(!silent)alert('存檔成功')}catch(e){if(!silent)alert('瀏覽器不允許存檔')}}
 function updateSectChoice(){
@@ -163,19 +241,22 @@ $('origin').addEventListener('change',updateSectChoice);
 updateSectChoice();
 const attributeNames=['臂力','根骨','內息','身法','悟性','福緣'];
 function pointsForOrigin(origin){return origin==='孤兒'?120:60}
+let lastPointPool=null;
 function readAllocatedStats(requiredPoints){const stats={};let total=0;attributeNames.forEach(k=>{const v=Math.floor(Number(document.getElementById('attr_'+k).value));if(!Number.isFinite(v)||v<0||v>requiredPoints)throw new Error('每項能力需介於 0 至 '+requiredPoints+' 點');stats[k]=v;total+=v});if(total!==requiredPoints)throw new Error('六大能力必須剛好分配 '+requiredPoints+' 點，目前為 '+total+' 點');return stats}
-function updatePointCounter(){let total=0;attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)total+=Math.max(0,Math.floor(Number(el.value)||0))});const limit=pointsForOrigin($('origin').value);const left=limit-total;$('pointsLeft').textContent='已分配：'+total+'／'+limit+'　｜　剩餘點數：'+left;$('pointsLeft').style.color=left===0?'#a8d8bd':'#f0d39a';attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)el.max=limit})}
-function setupAttributes(){const defaults={臂力:10,根骨:10,內息:10,身法:10,悟性:10,福緣:10};$('attributeInputs').innerHTML=attributeNames.map(k=>'<div class="attribute-control"><label for="attr_'+k+'">'+k+'</label><input id="attr_'+k+'" type="number" min="0" max="120" step="1" value="'+defaults[k]+'"></div>').join('');attributeNames.forEach(k=>document.getElementById('attr_'+k).addEventListener('input',updatePointCounter));updatePointCounter()}
+function updatePointCounter(){const o=currentSetupOrigin(),limit=pointsForOrigin(o);if(lastPointPool!==null&&lastPointPool!==limit){attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)el.value=limit/6})}lastPointPool=limit;let total=0;attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)total+=Math.max(0,Math.floor(Number(el.value)||0))});const left=limit-total;$('pointsLeft').textContent='已分配：'+total+'／'+limit+'　｜　剩餘點數：'+left;$('pointsLeft').style.color=left===0?'#a8d8bd':'#f0d39a';$('attributePointsHint').textContent='目前出身 '+o+'，共有 '+limit+' 點；六項合計必須剛好 '+limit+' 點。';attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)el.max=limit});updateRandomOriginHint()}
+function setupAttributes(){const limit=pointsForOrigin(currentSetupOrigin()),base=limit/6;const defaults={臂力:base,根骨:base,內息:base,身法:base,悟性:base,福緣:base};$('attributeInputs').innerHTML=attributeNames.map(k=>'<div class="attribute-control"><label for="attr_'+k+'">'+k+'</label><input id="attr_'+k+'" type="number" min="0" max="120" step="1" value="'+defaults[k]+'"></div>').join('');attributeNames.forEach(k=>document.getElementById('attr_'+k).addEventListener('input',updatePointCounter));updatePointCounter()}
 setupAttributes();
-$('origin').addEventListener('change',updatePointCounter);
-function begin(){let selectedOrigin=$('origin').value,randomStart=selectedOrigin==='隨機',o=randomStart?randomOrigin():selectedOrigin;let chosen=randomStart?'__RANDOM_ORIGIN__':($('sectChoiceWrap').classList.contains('hidden')?'':$('sectChoice').value);let stats;try{stats=readAllocatedStats(pointsForOrigin(o))}catch(e){alert(e.message);return}if(!$('talent').value){alert('請先選擇一項天賦');return}p=createPlayer($('name').value.trim(),o,chosen,$('gender').value,$('talent').value,stats);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，性別：'+p.gender+'，出身：'+o+'，天賦：'+p.talents.join('、')+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
-function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);ensureVitals();p.weapons=p.weapons||[];p.goal=p.goal||null;p.mentor=p.mentor||null;p.rival=p.rival||null;p.jianghuNews=p.jianghuNews||['江湖各地仍有新的傳聞流傳。'];p.magicCult=p.magicCult||{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]};if(!Number.isFinite(p.elapsedDays)){p.elapsedDays=Math.max(0,(Math.max(3,p.age||3)-3)*360+((p.month||1)-1)*30+(p.day||1)-1)}syncCalendar();$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();if(p.scene==='worldHub')worldHub();else if(p.scene==='magicCult')showMagicCult();else if(p.scene==='storyArc'&&p.activeStory){let s=storyLibrary.find(x=>x.title===p.activeStory.title);if(s)renderStoryArc(s);else worldHub()}else scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
+$('origin').addEventListener('change',()=>{if($('origin').value==='隨機')randomOriginPreview=randomOrigin();updateSectChoice();updatePointCounter()});
+function begin(){let selectedOrigin=$('origin').value,randomStart=selectedOrigin==='隨機',o=randomStart?randomOriginPreview:selectedOrigin;let chosen=randomStart?'__RANDOM_ORIGIN__':($('sectChoiceWrap').classList.contains('hidden')?'':$('sectChoice').value);let stats;try{stats=readAllocatedStats(pointsForOrigin(o))}catch(e){alert(e.message);return}p=createPlayer($('name').value.trim(),o,chosen,$('gender').value,stats);$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('talentPreview').textContent='抽取完成（'+p.talentTier+'）：'+p.talentDetails.map(t=>t.name+'【'+t.rarity+'】').join('、');log('三歲出生，性別：'+p.gender+'，出身：'+o+'，天賦：'+p.talents.join('、')+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
+function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);p.talents=p.talents||[];p.talentDetails=p.talentDetails||p.talents.map(n=>talentCatalog.find(t=>t.name===n)).filter(Boolean);ensureVitals();p.weapons=p.weapons||[];p.goal=p.goal||null;p.mentor=p.mentor||null;p.rival=p.rival||null;p.jianghuNews=p.jianghuNews||['江湖各地仍有新的傳聞流傳。'];p.magicCult=p.magicCult||{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]};if(!Number.isFinite(p.elapsedDays)){p.elapsedDays=Math.max(0,(Math.max(3,p.age||3)-3)*360+((p.month||1)-1)*30+(p.day||1)-1)}syncCalendar();$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();if(p.scene==='worldHub')worldHub();else if(p.scene==='magicCult')showMagicCult();else if(p.scene==='storyArc'&&p.activeStory){let s=storyLibrary.find(x=>x.title===p.activeStory.title);if(s)renderStoryArc(s);else worldHub()}else scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
 function ensureVitals(){if(!p)return;if(!Number.isFinite(p.blood))p.blood=Number.isFinite(p.life)?p.life:100;if(!Number.isFinite(p.bloodMax))p.bloodMax=100;if(!Number.isFinite(p.qiBlood))p.qiBlood=Number.isFinite(p.inner)?p.inner:100;if(!Number.isFinite(p.qiBloodMax))p.qiBloodMax=100;if(!Number.isFinite(p.staminaMax))p.staminaMax=20;p.staminaMax=20;if(!Number.isFinite(p.stamina))p.stamina=20;p.bloodMax=Math.max(1,p.bloodMax);p.qiBloodMax=Math.max(1,p.qiBloodMax);p.blood=Math.max(0,Math.min(p.bloodMax,p.blood));p.qiBlood=Math.max(0,Math.min(p.qiBloodMax,p.qiBlood));p.stamina=Math.max(0,Math.min(p.staminaMax,p.stamina));p.inner=p.qiBlood;p.life=p.blood}
 function changeBlood(n){ensureVitals();p.blood=Math.max(0,Math.min(p.bloodMax,p.blood+(Number(n)||0)));p.life=p.blood}
 function changeQiBlood(n){ensureVitals();p.qiBlood=Math.max(0,Math.min(p.qiBloodMax,p.qiBlood+(Number(n)||0)));p.inner=p.qiBlood}
 function consumeStaminaChoice(){ensureVitals();if(p.stamina<1){alert('體力不足，請先打坐休息。');return false}p.stamina=Math.max(0,p.stamina-1);return true}
 function meditateRest(){if(!p)return;ensureVitals();const sceneBefore=p.scene,activeTitle=p.activeStory&&p.activeStory.title;const oldBlood=p.blood,oldQi=p.qiBlood,oldStamina=p.stamina;p.blood=Math.min(p.bloodMax,p.blood+30);p.qiBlood=Math.min(p.qiBloodMax,p.qiBlood+20);p.inner=p.qiBlood;p.life=p.blood;p.stamina=Math.min(p.staminaMax,p.stamina+5);advanceTime(1);const recoveredBlood=p.blood-oldBlood,recoveredQi=p.qiBlood-oldQi,recoveredStamina=p.stamina-oldStamina;log('打坐調息一日，恢復血量 '+recoveredBlood+'、氣血 '+recoveredQi+'、體力 '+recoveredStamina+'。');draw();if(sceneBefore==='worldHub'){worldHub();return}if(sceneBefore==='storyArc'&&activeTitle){const active=storyLibrary.find(x=>x.title===activeTitle)||(window.XIAXING_SAGA_STORIES||[]).find(x=>x.title===activeTitle);if(active){renderStoryArc(active);return}}if(sceneBefore==='magicCult'){showMagicCult();return}if(typeof scene==='function'&&sceneBefore){scene(sceneBefore);return}worldHub()}
-function draw(){if(!p)return;syncCalendar();ensureVitals();p.weapons=p.weapons||[];$('hero').textContent=p.name;$('info').textContent=p.origin+'出身'+(p.family?'・'+p.family:'')+(p.sect?'・'+p.sect:'')+'・'+p.age+'歲・內力 '+p.inner+'／體力 '+p.stamina;$('resources').innerHTML='<div class="resource"><div><b>血量</b><strong>'+p.blood+'／'+p.bloodMax+'</strong></div><div class="resource-track"><i style="width:'+(p.blood/p.bloodMax*100)+'%"></i></div></div><div class="resource qi"><div><b>氣血／內力</b><strong>'+p.qiBlood+'／'+p.qiBloodMax+'</strong></div><div class="resource-track"><i style="width:'+(p.qiBlood/p.qiBloodMax*100)+'%"></i></div></div><div class="resource stamina"><div><b>體力</b><strong>'+p.stamina+'／'+p.staminaMax+'</strong></div><div class="resource-track"><i style="width:'+(p.stamina/p.staminaMax*100)+'%"></i></div></div>';$('stats').innerHTML=Object.entries(p.stats).map(([k,v])=>'<div class="stat">'+k+'<b>'+v+'</b></div>').join('');const powerData=window.XIAXING_COMBAT&&window.XIAXING_COMBAT.calculatePlayer?window.XIAXING_COMBAT.calculatePlayer(p):null;$('powerSummary').innerHTML=powerData?'<div class="top"><b>總戰力</b><strong style="color:#f0d39a;font-size:23px">'+Math.round(powerData.total).toLocaleString('zh-TW')+'</strong><span class="tag">'+powerData.rank+'境界</span></div><div class="muted">最終能力：'+Object.entries(powerData.attributes).map(([k,v])=>k+' '+Number(v).toFixed(1)).join('　｜　')+'</div><div class="muted">防禦 '+powerData.defense.toFixed(1)+'　・　閃避 '+(powerData.dodge*100).toFixed(1)+'%</div>':'總戰力計算載入中';$('date').textContent='江湖紀年 '+p.year+'年・'+p.month+'月・'+p.day+'日・'+seasonName(p.month);
+function draw(){if(!p)return;syncCalendar();ensureVitals();p.weapons=p.weapons||[];$('hero').textContent=p.name;$('info').textContent=p.origin+'出身'+(p.family?'・'+p.family:'')+(p.sect?'・'+p.sect:'')+'・'+p.age+'歲・內力 '+p.inner+'／體力 '+p.stamina;
+$('talentSummary').textContent='天賦（'+(p.talentTier||'舊存檔')+'）：'+(p.talents||[]).join('、');
+$('resources').innerHTML='<div class="resource"><div><b>血量</b><strong>'+p.blood+'／'+p.bloodMax+'</strong></div><div class="resource-track"><i style="width:'+(p.blood/p.bloodMax*100)+'%"></i></div></div><div class="resource qi"><div><b>氣血／內力</b><strong>'+p.qiBlood+'／'+p.qiBloodMax+'</strong></div><div class="resource-track"><i style="width:'+(p.qiBlood/p.qiBloodMax*100)+'%"></i></div></div><div class="resource stamina"><div><b>體力</b><strong>'+p.stamina+'／'+p.staminaMax+'</strong></div><div class="resource-track"><i style="width:'+(p.stamina/p.staminaMax*100)+'%"></i></div></div>';$('stats').innerHTML=Object.entries(p.stats).map(([k,v])=>'<div class="stat">'+k+'<b>'+v+'</b></div>').join('');const powerData=window.XIAXING_COMBAT&&window.XIAXING_COMBAT.calculatePlayer?window.XIAXING_COMBAT.calculatePlayer(p):null;$('powerSummary').innerHTML=powerData?'<div class="top"><b>總戰力</b><strong style="color:#f0d39a;font-size:23px">'+Math.round(powerData.total).toLocaleString('zh-TW')+'</strong><span class="tag">'+powerData.rank+'境界</span></div><div class="muted">最終能力：'+Object.entries(powerData.attributes).map(([k,v])=>k+' '+Number(v).toFixed(1)).join('　｜　')+'</div><div class="muted">防禦 '+powerData.defense.toFixed(1)+'　・　閃避 '+(powerData.dodge*100).toFixed(1)+'%</div>':'總戰力計算載入中';$('date').textContent='江湖紀年 '+p.year+'年・'+p.month+'月・'+p.day+'日・'+seasonName(p.month);
 const stages=['初學','初窺門徑','略有小成','登堂入室','融會貫通','爐火純青','一代宗師','返璞歸真'];const best=p.arts.reduce((m,a)=>Math.max(m,stages.indexOf(a.stage)), -1);$('rank').textContent=best<0?'尚未習武':'武學：'+stages[best];
 $('arts').innerHTML=p.arts.length?p.arts.map(a=>'<div class="item"><b>'+a.name+'</b><br><span class="muted">'+a.grade+'・'+a.stage+'・武學數值 '+a.value+'</span></div>').join(''):'尚未習得武學。';$('weapons').innerHTML=weaponCatalog.map(w=>'<div class="item"><b>'+w.name+'</b> <span class="muted">'+w.sect+'・'+w.quality+'・戰力加成 '+w.bonus+'</span><br><span class="muted">'+(p.weapons.includes(w.name)?'已取得':'尚未取得')+'｜'+w.note+'</span></div>').join('');$('items').innerHTML=p.items.map(x=>'<div class="item">🎒 '+x+'</div>').join('')||'行囊空空。';$('quests').innerHTML=p.quests.map(x=>'<div class="item">○ '+x+'</div>').join('');$('records').innerHTML=p.records.slice().reverse().map(x=>'<div class="log">'+x+'</div>').join('');$('goalInfo').innerHTML='<div class="item"><b>目前方向：</b>'+(p.goal||'尚未選擇')+'</div><p class="muted">你可以隨時改變人生方向，不會因此失去其他玩法。</p>';$('jianghuInfo').innerHTML='<div class="item"><b>師父：</b>'+(p.mentor?p.mentor.name+'（'+p.mentor.relation+'）':'尚未拜師')+'</div><div class="item"><b>宿敵：</b>'+(p.rival?p.rival.name+'（戰力 '+p.rival.power+'）':'尚未結識宿敵')+'</div><h3>近期江湖動態</h3>'+p.jianghuNews.slice(-8).reverse().map(x=>'<div class="log">'+x+'</div>').join('')}
 function tab(t){['story','arts','weapons','items','quests','jianghu','goals','records'].forEach(x=>$(x+'Tab').classList.toggle('hidden',x!==t))}
@@ -184,7 +265,7 @@ function change(k,n){p.stats[k]=Math.max(1,Math.min(100,p.stats[k]+n))}
 $('quickRest').onclick=meditateRest;
 function addItem(x){if(!p.items.includes(x))p.items.push(x)}
 function addWeapon(x){p.weapons=p.weapons||[];if(!p.weapons.includes(x))p.weapons.push(x);addItem('兵器：'+x)}
-function addArt(name,grade,value){if(!p.arts.some(a=>a.name===name))p.arts.push({name,grade,value,stage:'初學'})}
+function addArt(name,grade,value){if(!p.arts.some(a=>a.name===name)){const stage=(p.talents||[]).includes('一眼通神')?'返璞歸真':'初學';p.arts.push({name,grade,value,stage})}}
 function age(n){advanceTime(n*360)}
  function seasonName(month){return month<=3?'春季':month<=6?'夏季':month<=9?'秋季':'冬季'}
  function syncCalendar(){p.elapsedDays=Math.max(0,Number(p.elapsedDays)||0);p.age=3+Math.floor(p.elapsedDays/360);p.year=1+Math.floor(p.elapsedDays/360);let inYear=p.elapsedDays%360;p.month=Math.floor(inYear/30)+1;p.day=inYear%30+1}
