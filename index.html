@@ -72,9 +72,9 @@ nav button:first-child{border-color:#9b8053}
 <section id="setup" class="card setup-card">
 <div class="setup-mark">✦　江 湖 人 生　✦</div><h2>踏入江湖</h2><p class="setup-lead">一念入江湖，一生皆是局。</p>
 <label>角色姓名</label><input id="name" maxlength="12" placeholder="不填則隨機生成姓名">
-<label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option>凡人</option><option>富家</option><option>世家</option><option>門派</option><option>孤兒</option><option>隱藏門派</option></select>
+<label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option>凡人</option><option>富家</option><option>世家</option><option>門派</option><option>孤兒</option></select>
 <div id="sectChoiceWrap" class="sect-choice hidden"><label id="sectChoiceLabel">選擇門派</label><select id="sectChoice"></select><p class="muted" id="sectHint">可自行選擇門派，也可以交由命運安排。</p></div>
-<p class="muted setup-note">從三歲開始你的人生。出身會影響初始條件與劇情；門派出身可以自行選擇所屬門派；隱藏門派則隨機決定。</p>
+<p class="muted setup-note">從三歲開始你的人生。出身會影響初始條件與劇情；門派出身可選擇所有一般門派與世家。魔教僅能透過隨機出身取得。</p>
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="top"><div><b id="hero"></b><div class="muted" id="info"></div></div><span class="tag" id="rank">初入江湖</span></div><div class="stats" id="stats"></div><p class="muted" id="date"></p></div>
@@ -88,10 +88,11 @@ nav button:first-child{border-color:#9b8053}
 </section></main>
 <script>
 const $=id=>document.getElementById(id),KEY='xiake-xing-save-v1';let p=null;
-const originWeights=[['凡人',35],['富家',20],['世家',18],['門派',17],['孤兒',8],['隱藏門派',2]];
+const originWeights=[['凡人',35],['富家',20],['世家',18],['門派',19],['孤兒',8]];
 function randomOrigin(){let n=Math.random()*100;for(const [v,w] of originWeights){n-=w;if(n<0)return v}return'凡人'}
-const hiddenSects=['魔教','日月神教','逍遙派','明教','密宗','星宿'];
-const ordinarySects=['全真教','古墓派','段氏','少林','雪山派','崆峒派','窩山派','崑崙派','峨嵋派','歐陽世家','慕容世家','橫山派','太乙門','唐門','南宮世家','武當派','華山派','桃花島','丐幫','青城派'];
+const allSects=['華山派','古墓派','全真教','明教','武當派','峨嵋派','段氏','慕容世家','南宮世家','逍遙派','星宿派','雪山派','青城派','桃花島','丐幫','崆峒派','崑崙派','衡山派','嵩山派','終南派','少林派','恆山派','日月神教','密宗','歐陽世家','唐門','魔教'];
+const selectableSects=allSects.filter(x=>x!=='魔教');
+const sectTierOdds=[['T0',10],['T1',30],['T1.5',40],['T2',70]];
 const families=[{name:'南宮世家',surname:'南宮'},{name:'慕容世家',surname:'慕容'},{name:'歐陽世家',surname:'歐陽'},{name:'段氏世家',surname:'段'},{name:'唐門世家',surname:'唐'}];
 const surnames=['林','沈','顧','蘇','葉','楚','陸','謝','江','蕭','柳','秦','周','慕容','南宮','歐陽'];
 const givenNames=['長風','無憂','清寒','雲舟','明月','知遠','聽雪','千行','問天','照影','玄策','星河','若塵','承安'];
@@ -117,10 +118,9 @@ const weaponCatalog=[
 ];
 function createPlayer(name,origin,chosenSect=''){let s={根骨:50,悟性:50,臂力:50,身法:50,內息:50,福緣:50},items=[],arts=[],family='',sect='';
 if(origin==='世家'){let f=pick(families);family=f.name;name=name||makeName(f.surname)}
-if(origin==='門派'){sect=ordinarySects.includes(chosenSect)?chosenSect:pick(ordinarySects)}
-if(origin==='隱藏門派'){sect=hiddenSects.includes(chosenSect)?chosenSect:pick(hiddenSects)}
+if(origin==='門派'){sect=selectableSects.includes(chosenSect)?chosenSect:pick(allSects)}
 if(!name)name=makeName();
-if(origin==='孤兒')s.根骨=90;if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');if(origin==='門派')arts.push({name:'門派基礎拳法',grade:'不入流',value:12,stage:'初學'});if(origin==='隱藏門派')arts.push({name:'隱門基礎武學',grade:'二流',value:28,stage:'初學'});
+if(origin==='孤兒')s.根骨=90;if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');if(origin==='門派')arts.push({name:sect+'基礎武學',grade:'不入流',value:12,stage:'初學'});
 return{name,origin,family,sect,age:3,elapsedDays:0,year:1,month:1,day:1,stats:s,life:100,inner:100,stamina:100,items,arts,weapons:[],quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{},goal:null,mentor:null,rival:null,jianghuNews:['新一代江湖人物正在各地嶄露頭角。'],magicCult:{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]}}}
 function log(t){p.records.push(p.age+'歲｜'+t);save(true)}
 function save(silent){try{localStorage.setItem(KEY,JSON.stringify(p));if(!silent)alert('存檔成功')}catch(e){if(!silent)alert('瀏覽器不允許存檔')}}
@@ -129,8 +129,8 @@ function updateSectChoice(){
  if(origin!=='門派'){wrap.classList.add('hidden');return}
  wrap.classList.remove('hidden');
  label.textContent='選擇門派';
- hint.textContent='門派出身可以自行選擇所屬勢力；選擇隨機分配則由命運決定。隱藏門派出身仍然完全隨機。';
- select.innerHTML='<option value="">隨機分配</option>'+ordinarySects.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+ hint.textContent='所有門派與世家皆可選擇，唯有魔教不開放直接選取，只能透過隨機出身獲得。';
+ select.innerHTML='<option value="">隨機分配（包含魔教）</option>'+selectableSects.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
 }
 $('origin').addEventListener('change',updateSectChoice);
 updateSectChoice();
