@@ -7,6 +7,7 @@ on:
       - "world-data.js"
       - "saga-data.js"
       - "saga-engine.js"
+      - "combat-system.js"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
