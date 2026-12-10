@@ -118,7 +118,7 @@ const weaponCatalog=[
 ];
 function createPlayer(name,origin,chosenSect=''){let s={根骨:50,悟性:50,臂力:50,身法:50,內息:50,福緣:50},items=[],arts=[],family='',sect='';
 if(origin==='世家'){let f=pick(families);family=f.name;name=name||makeName(f.surname)}
-if(origin==='門派'){sect=selectableSects.includes(chosenSect)?chosenSect:pick(allSects)}
+if(origin==='門派'){sect=chosenSect==='__RANDOM_ORIGIN__'?pick(allSects):(selectableSects.includes(chosenSect)?chosenSect:pick(selectableSects))}
 if(!name)name=makeName();
 if(origin==='孤兒')s.根骨=90;if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');if(origin==='門派')arts.push({name:sect+'基礎武學',grade:'不入流',value:12,stage:'初學'});
 return{name,origin,family,sect,age:3,elapsedDays:0,year:1,month:1,day:1,stats:s,life:100,inner:100,stamina:100,items,arts,weapons:[],quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{},goal:null,mentor:null,rival:null,jianghuNews:['新一代江湖人物正在各地嶄露頭角。'],magicCult:{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]}}}
@@ -130,11 +130,11 @@ function updateSectChoice(){
  wrap.classList.remove('hidden');
  label.textContent='選擇門派';
  hint.textContent='所有門派與世家皆可選擇，唯有魔教不開放直接選取，只能透過隨機出身獲得。';
- select.innerHTML='<option value="">隨機分配（包含魔教）</option>'+selectableSects.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+ select.innerHTML='<option value="">隨機分配</option>'+selectableSects.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
 }
 $('origin').addEventListener('change',updateSectChoice);
 updateSectChoice();
-function begin(){let o=$('origin').value;if(o==='隨機')o=randomOrigin();let chosen=$('sectChoiceWrap').classList.contains('hidden')?'':$('sectChoice').value;p=createPlayer($('name').value.trim(),o,chosen);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，出身：'+o+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
+function begin(){let selectedOrigin=$('origin').value,randomStart=selectedOrigin==='隨機',o=randomStart?randomOrigin():selectedOrigin;let chosen=randomStart?'__RANDOM_ORIGIN__':($('sectChoiceWrap').classList.contains('hidden')?'':$('sectChoice').value);p=createPlayer($('name').value.trim(),o,chosen);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，出身：'+o+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
 function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);p.weapons=p.weapons||[];p.goal=p.goal||null;p.mentor=p.mentor||null;p.rival=p.rival||null;p.jianghuNews=p.jianghuNews||['江湖各地仍有新的傳聞流傳。'];p.magicCult=p.magicCult||{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]};if(!Number.isFinite(p.elapsedDays)){p.elapsedDays=Math.max(0,(Math.max(3,p.age||3)-3)*360+((p.month||1)-1)*30+(p.day||1)-1)}syncCalendar();$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();if(p.scene==='worldHub')worldHub();else if(p.scene==='magicCult')showMagicCult();else if(p.scene==='storyArc'&&p.activeStory){let s=storyLibrary.find(x=>x.title===p.activeStory.title);if(s)renderStoryArc(s);else worldHub()}else scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
 function draw(){if(!p)return;syncCalendar();p.weapons=p.weapons||[];$('hero').textContent=p.name;$('info').textContent=p.origin+'出身'+(p.family?'・'+p.family:'')+(p.sect?'・'+p.sect:'')+'・'+p.age+'歲・生命 '+p.life+'／內力 '+p.inner+'／體力 '+p.stamina;$('stats').innerHTML=Object.entries(p.stats).map(([k,v])=>'<div class="stat">'+k+'<b>'+v+'</b></div>').join('');$('date').textContent='江湖紀年 '+p.year+'年・'+p.month+'月・'+p.day+'日・'+seasonName(p.month);
 let cp=p.stats.臂力*20+p.stats.根骨*20+p.stats.內息*20+p.stats.身法*20+p.stats.悟性*15+p.stats.福緣*5;$('rank').textContent=cp>=8500?'絕世高手':cp>=7000?'頂尖高手':cp>=5500?'一流高手':cp>=4000?'二流高手':cp>=2500?'三流高手':'尚未入流';
