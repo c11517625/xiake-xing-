@@ -13,9 +13,11 @@ function battlePower(stats,arts=[],bonus=0){
 }
 function calculatePlayer(player){
  const stats=player.stats||{},arts=player.arts||[];
+ const talentBonus=(player.talents||[]).includes('戰神之軀')?15:0;
  let title='不入流',result;
- for(let i=0;i<8;i++){result=battlePower(stats,arts,titleBonus[title]||0);const next=rank(result.total);if(next===title)break;title=next}
- result=result||battlePower(stats,arts,0);
+ for(let i=0;i<8;i++){result=battlePower(stats,arts,(titleBonus[title]||0)+talentBonus);const next=rank(result.total);if(next===title)break;title=next}
+ result=result||battlePower(stats,arts,talentBonus);
+ result.talentBonus=talentBonus;
  result.rank=title;result.titleBonus=titleBonus[title]||0;result.titleMultiplier=titleMultiplier[title]||1;
  result.defense=result.attributes.根骨+result.attributes.內息*0.25;
  result.dodge=Math.min(0.5,Math.max(0,result.attributes.身法/(result.attributes.身法+200)*0.5));
