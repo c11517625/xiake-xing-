@@ -12,7 +12,11 @@ function battlePower(stats,arts=[],bonus=0){
  return {attributes:a,total:a.臂力*20+a.根骨*20+a.內息*20+a.身法*20+a.悟性*15+a.福緣*5};
 }
 function calculatePlayer(player){
- const stats=player.stats||{},arts=player.arts||[];
+ const stats=player.stats||{};
+ const allArts=player.arts||[];
+ const e=player.equipment;
+ let arts=allArts;
+ if(e&&e.initialized){const equipped=e.style==='doubleWeapon'?[e.lightness,e.finger,e.hiddenWeapon]:e.style==='doublePalm'?[e.palm1,e.palm2,e.lightness,e.finger,e.hiddenWeapon]:[e.palm1,e.lightness,e.finger,e.hiddenWeapon];arts=allArts.filter(a=>equipped.includes(a.name));}
  const talentBonus=(player.talents||[]).includes('戰神之軀')?15:0;
  let title='不入流',result;
  for(let i=0;i<8;i++){result=battlePower(stats,arts,(titleBonus[title]||0)+talentBonus);const next=rank(result.total);if(next===title)break;title=next}
