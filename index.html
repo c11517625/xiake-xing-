@@ -39,6 +39,12 @@ input,select{background:#0d171e;border-color:#596a72}
 .setup-card h2{text-align:center;font-size:25px;margin-bottom:3px}
 .setup-lead{text-align:center;color:#d6c39c;margin:0 0 22px;letter-spacing:.12em}
 .setup-note{margin:18px 0;line-height:1.8}
+#attributeInputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.attribute-control{padding:8px;border:1px solid #455861;border-radius:9px;background:#111c23}
+.attribute-control label{margin:0 0 5px}
+.attribute-control input{padding:8px;text-align:center}
+#pointsLeft{font-weight:700;color:#f0d39a}
+@media(min-width:600px){#attributeInputs{grid-template-columns:repeat(3,1fr)}}
 .sect-choice{padding:12px 14px;margin-top:12px;border:1px solid #8a7048;border-radius:12px;background:#0d171ebd}
 #sectHint{margin:7px 0 0}
 #game>.card:first-child{border-color:#8c744d;background:linear-gradient(120deg,#26353c,#17232a)}
@@ -87,7 +93,11 @@ nav button:first-child{border-color:#9b8053}
 <main>
 <section id="setup" class="card setup-card">
 <div class="setup-mark">✦　江 湖 人 生　✦</div><h2>踏入江湖</h2><p class="setup-lead">一念入江湖，一生皆是局。</p>
+<label>角色性別</label><select id="gender"><option value="男">男</option><option value="女">女</option></select>
 <label>角色姓名</label><input id="name" maxlength="12" placeholder="不填則隨機生成姓名">
+<label>選擇天賦</label><select id="talent"><option value="">請選擇天賦</option><option>一眼通神</option><option>武學複製能力</option><option>天命眷顧</option><option>乾坤洞察</option><option>極強根骨</option></select>
+<p class="muted">天賦效果依既有設定：一眼通神可使取得的武學直接達到返璞歸真；武學複製能力可複製武學，熟練度從初學開始。其他天賦依原設定影響機緣或根骨。</p>
+<section class="item" id="attributeSetup"><b>六大能力分配</b><p class="muted">共有 60 點，請自行分配，六項合計必須剛好 60 點。</p><div id="attributeInputs" class="stats"></div><p id="pointsLeft" class="muted">剩餘點數：60</p></section>
 <label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option>凡人</option><option>富家</option><option>世家</option><option>門派</option><option>孤兒</option></select>
 <div id="sectChoiceWrap" class="sect-choice hidden"><label id="sectChoiceLabel">選擇門派</label><select id="sectChoice"></select><p class="muted" id="sectHint">可自行選擇門派，也可以交由命運安排。</p></div>
 <p class="muted setup-note">從三歲開始你的人生。出身會影響初始條件與劇情；門派出身可選擇所有一般門派與世家。魔教僅能透過隨機出身取得。</p>
@@ -133,12 +143,12 @@ const weaponCatalog=[
 {name:'白龍刀',sect:'魔教',quality:'神兵',bonus:20,note:'魔教另一件傳奇神兵，另有持有者與傳承'},
 {name:'聖火令',sect:'明教',quality:'神兵',bonus:20,note:'明教聖火傳承信物'}
 ];
-function createPlayer(name,origin,chosenSect=''){let s={根骨:50,悟性:50,臂力:50,身法:50,內息:50,福緣:50},items=[],arts=[],family='',sect='';
+function createPlayer(name,origin,chosenSect='',gender='男',talent='',allocatedStats=null){let s=allocatedStats||{根骨:10,悟性:10,臂力:10,身法:10,內息:10,福緣:10},items=[],arts=[],family='',sect='';
 if(origin==='世家'){let f=pick(families);family=f.name;name=name||makeName(f.surname)}
 if(origin==='門派'){sect=chosenSect==='__RANDOM_ORIGIN__'?pick(allSects):(selectableSects.includes(chosenSect)?chosenSect:pick(selectableSects))}
 if(!name)name=makeName();
-if(origin==='孤兒')s.根骨=90;if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');// 門派出身只代表身分，不會自動習得武功；需透過師長指導或劇情正式學習。
-return{name,origin,family,sect,age:3,elapsedDays:0,year:1,month:1,day:1,stats:s,life:100,blood:100,bloodMax:100,qiBlood:100,qiBloodMax:100,inner:100,stamina:20,staminaMax:20,items,arts,weapons:[],quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{},goal:null,mentor:null,rival:null,jianghuNews:['新一代江湖人物正在各地嶄露頭角。'],magicCult:{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]}}}
+if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');// 門派出身只代表身分，不會自動習得武功；需透過師長指導或劇情正式學習。
+return{name,gender,talents:talent?[talent]:[],origin,family,sect,age:3,elapsedDays:0,year:1,month:1,day:1,stats:s,life:100,blood:100,bloodMax:100,qiBlood:100,qiBloodMax:100,inner:100,stamina:20,staminaMax:20,items,arts,weapons:[],quests:['查明雨夜事件的真相'],records:[],scene:'intro',flags:{},goal:null,mentor:null,rival:null,jianghuNews:['新一代江湖人物正在各地嶄露頭角。'],magicCult:{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]}}}
 function log(t){p.records.push(p.age+'歲｜'+t);save(true)}
 function save(silent){try{localStorage.setItem(KEY,JSON.stringify(p));if(!silent)alert('存檔成功')}catch(e){if(!silent)alert('瀏覽器不允許存檔')}}
 function updateSectChoice(){
@@ -151,7 +161,12 @@ function updateSectChoice(){
 }
 $('origin').addEventListener('change',updateSectChoice);
 updateSectChoice();
-function begin(){let selectedOrigin=$('origin').value,randomStart=selectedOrigin==='隨機',o=randomStart?randomOrigin():selectedOrigin;let chosen=randomStart?'__RANDOM_ORIGIN__':($('sectChoiceWrap').classList.contains('hidden')?'':$('sectChoice').value);p=createPlayer($('name').value.trim(),o,chosen);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，出身：'+o+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
+const attributeNames=['臂力','根骨','內息','身法','悟性','福緣'];
+function readAllocatedStats(){const stats={};let total=0;attributeNames.forEach(k=>{const v=Math.floor(Number(document.getElementById('attr_'+k).value));if(!Number.isFinite(v)||v<0||v>60)throw new Error('每項能力需介於 0 至 60 點');stats[k]=v;total+=v});if(total!==60)throw new Error('六大能力必須剛好分配 60 點，目前為 '+total+' 點');return stats}
+function updatePointCounter(){let total=0;attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)total+=Math.max(0,Math.floor(Number(el.value)||0))});const left=60-total;$('pointsLeft').textContent='已分配：'+total+'／60　｜　剩餘點數：'+left;$('pointsLeft').style.color=left===0?'#a8d8bd':'#f0d39a'}
+function setupAttributes(){const defaults={臂力:10,根骨:10,內息:10,身法:10,悟性:10,福緣:10};$('attributeInputs').innerHTML=attributeNames.map(k=>'<div class="attribute-control"><label for="attr_'+k+'">'+k+'</label><input id="attr_'+k+'" type="number" min="0" max="60" step="1" value="'+defaults[k]+'"></div>').join('');attributeNames.forEach(k=>document.getElementById('attr_'+k).addEventListener('input',updatePointCounter));updatePointCounter()}
+setupAttributes();
+function begin(){let selectedOrigin=$('origin').value,randomStart=selectedOrigin==='隨機',o=randomStart?randomOrigin():selectedOrigin;let chosen=randomStart?'__RANDOM_ORIGIN__':($('sectChoiceWrap').classList.contains('hidden')?'':$('sectChoice').value);let stats;try{stats=readAllocatedStats()}catch(e){alert(e.message);return}if(!$('talent').value){alert('請先選擇一項天賦');return}p=createPlayer($('name').value.trim(),o,chosen,$('gender').value,$('talent').value,stats);$('setup').classList.add('hidden');$('game').classList.remove('hidden');log('三歲出生，性別：'+p.gender+'，出身：'+o+'，天賦：'+p.talents.join('、')+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')}
 function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);ensureVitals();p.weapons=p.weapons||[];p.goal=p.goal||null;p.mentor=p.mentor||null;p.rival=p.rival||null;p.jianghuNews=p.jianghuNews||['江湖各地仍有新的傳聞流傳。'];p.magicCult=p.magicCult||{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]};if(!Number.isFinite(p.elapsedDays)){p.elapsedDays=Math.max(0,(Math.max(3,p.age||3)-3)*360+((p.month||1)-1)*30+(p.day||1)-1)}syncCalendar();$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();if(p.scene==='worldHub')worldHub();else if(p.scene==='magicCult')showMagicCult();else if(p.scene==='storyArc'&&p.activeStory){let s=storyLibrary.find(x=>x.title===p.activeStory.title);if(s)renderStoryArc(s);else worldHub()}else scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
 function ensureVitals(){if(!p)return;if(!Number.isFinite(p.blood))p.blood=Number.isFinite(p.life)?p.life:100;if(!Number.isFinite(p.bloodMax))p.bloodMax=100;if(!Number.isFinite(p.qiBlood))p.qiBlood=Number.isFinite(p.inner)?p.inner:100;if(!Number.isFinite(p.qiBloodMax))p.qiBloodMax=100;if(!Number.isFinite(p.staminaMax))p.staminaMax=20;p.staminaMax=20;if(!Number.isFinite(p.stamina))p.stamina=20;p.bloodMax=Math.max(1,p.bloodMax);p.qiBloodMax=Math.max(1,p.qiBloodMax);p.blood=Math.max(0,Math.min(p.bloodMax,p.blood));p.qiBlood=Math.max(0,Math.min(p.qiBloodMax,p.qiBlood));p.stamina=Math.max(0,Math.min(p.staminaMax,p.stamina));p.inner=p.qiBlood;p.life=p.blood}
 function changeBlood(n){ensureVitals();p.blood=Math.max(0,Math.min(p.bloodMax,p.blood+(Number(n)||0)));p.life=p.blood}
