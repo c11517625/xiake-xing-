@@ -138,7 +138,7 @@ window.renderStoryArc=function(s){
   b.onclick=()=>{
    const e=c[2]||{};
    if(e.flag){p.flags=p.flags||{};p.flags[e.flag]=true;if(s.sagaInfo){const g=progressFor(s.sagaInfo.faction);g.flags[e.flag]=true}}
-   if(e.stat)change(e.stat,e.n||1);if(e.item)addItem(e.item);if(e.art)addArt(e.art,e.grade||'二流',e.value||30);if(e.weapon)addWeapon(e.weapon);if(e.time)advanceTime(e.time);if(e.life)p.life=Math.max(1,Math.min(100,p.life+e.life));
+   if(e.stat)change(e.stat,e.n||1);if(e.item)addItem(e.item);if(e.art)addArt(e.art,e.grade||'二流',e.value||30);if(e.weapon)addWeapon(e.weapon);if(e.time)advanceTime(e.time);if(e.life)changeBlood(e.life);
    log(s.title+'：'+c[0]+'。'+c[1]);a.step++;save(true);draw();
    if(a.step>=s.beats.length){
     p.completedStories=p.completedStories||[];if(!p.completedStories.includes(s.title))p.completedStories.push(s.title);
@@ -199,5 +199,5 @@ function adventure(){
 }
 window.XIAXING_SAGA_ENGINE={startNextEra:function(){const key=currentKey(),g=progressFor(key);g.era=(g.era||1)+1;g.completed=[];g.flags={};openMainSaga()},adventure};
 const oldHub=window.worldHub;
-window.worldHub=function(){oldHub();if(!p)return;const b=document.createElement('button');b.className='primary';b.textContent='尋訪特殊奇遇｜秘境、傳承與神兵';b.onclick=adventure;$('choices').insertBefore(b,$('choices').children[1]||null)};
+window.worldHub=function(){oldHub()};
 })();
