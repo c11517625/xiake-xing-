@@ -206,6 +206,7 @@ function rollTalents(profile,isOrphan=false){
 
 
 const weaponCatalog=[
+{name:'門派初始劍',sect:'各門派',quality:'一般',bonus:1,note:'入門時發放的制式初始劍'},
 {name:'紫霞神劍',sect:'華山派',quality:'神兵',bonus:20,note:'與紫霞神功傳承相關的華山名劍'},
 {name:'倚天劍',sect:'峨嵋派',quality:'神兵',bonus:20,note:'峨嵋代表神兵，牽涉倚天舊事'},
 {name:'打狗棒',sect:'丐幫',quality:'神兵',bonus:20,note:'幫主信物，與打狗棒法相承'},
@@ -257,7 +258,7 @@ function changeBlood(n){ensureVitals();p.blood=Math.max(0,Math.min(p.bloodMax,p.
 function changeQiBlood(n){ensureVitals();p.qiBlood=Math.max(0,Math.min(p.qiBloodMax,p.qiBlood+(Number(n)||0)));p.inner=p.qiBlood}
 function consumeStaminaChoice(){ensureVitals();if(p.stamina<1){alert('體力不足，請先打坐休息。');return false}p.stamina=Math.max(0,p.stamina-1);return true}
 function meditateRest(){if(!p)return;ensureVitals();const sceneBefore=p.scene,activeTitle=p.activeStory&&p.activeStory.title;const oldBlood=p.blood,oldQi=p.qiBlood,oldStamina=p.stamina;p.blood=Math.min(p.bloodMax,p.blood+30);p.qiBlood=Math.min(p.qiBloodMax,p.qiBlood+20);p.inner=p.qiBlood;p.life=p.blood;p.stamina=Math.min(p.staminaMax,p.stamina+5);advanceTime(1);const recoveredBlood=p.blood-oldBlood,recoveredQi=p.qiBlood-oldQi,recoveredStamina=p.stamina-oldStamina;log('打坐調息一日，恢復血量 '+recoveredBlood+'、氣血 '+recoveredQi+'、體力 '+recoveredStamina+'。');draw();if(sceneBefore==='worldHub'){worldHub();return}if(sceneBefore==='storyArc'&&activeTitle){const active=storyLibrary.find(x=>x.title===activeTitle)||(window.XIAXING_SAGA_STORIES||[]).find(x=>x.title===activeTitle);if(active){renderStoryArc(active);return}}if(sceneBefore==='magicCult'){showMagicCult();return}if(typeof scene==='function'&&sceneBefore){scene(sceneBefore);return}worldHub()}
-function draw(){if(!p)return;syncCalendar();ensureVitals();p.weapons=p.weapons||[];$('hero').textContent=p.name;$('info').textContent=p.origin+'出身'+(p.family?'・'+p.family:'')+(p.sect?'・'+p.sect:'')+'・'+p.age+'歲・內力 '+p.inner+'／體力 '+p.stamina;
+function draw(){if(!p)return;syncCalendar();ensureVitals();p.weapons=p.weapons||[];$('hero').textContent=p.name;$('info').textContent=p.origin+'出身'+(p.family?'・'+p.family:'')+(p.sect?'・'+p.sect:'')+(p.rank?'・'+p.rank:'')+'・'+p.age+'歲・內力 '+p.inner+'／體力 '+p.stamina;
 $('talentSummary').textContent='天賦（'+(p.talentTier||'舊存檔')+'）：'+(p.talents||[]).join('、');
 const details=p.talentDetails||[];
 $('talentsList').innerHTML=details.length?details.map(t=>'<div class="item"><b>'+t.name+'　<span class="tag">'+t.rarity+'</span></b><p class="muted">'+t.effect+'</p></div>').join(''):'<p class="muted">舊存檔尚無完整天賦資料。</p>';
