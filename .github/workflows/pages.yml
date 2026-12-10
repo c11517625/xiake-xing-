@@ -4,6 +4,9 @@ on:
     branches: ["main", "master"]
     paths:
       - "index.html"
+      - "world-data.js"
+      - "saga-data.js"
+      - "saga-engine.js"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
