@@ -136,6 +136,7 @@ window.renderStoryArc=function(s){
  beat.choices.forEach((c,i)=>{
   const b=document.createElement('button');b.textContent='ABCD'[i]+'．'+c[0];
   b.onclick=()=>{
+   if(typeof consumeStaminaChoice==='function'&&!consumeStaminaChoice())return;
    const e=c[2]||{};
    if(e.flag){p.flags=p.flags||{};p.flags[e.flag]=true;if(s.sagaInfo){const g=progressFor(s.sagaInfo.faction);g.flags[e.flag]=true}}
    if(e.stat)change(e.stat,e.n||1);if(e.item)addItem(e.item);if(e.art)addArt(e.art,e.grade||'二流',e.value||30);if(e.weapon)addWeapon(e.weapon);if(e.time)advanceTime(e.time);if(e.life)changeBlood(e.life);
