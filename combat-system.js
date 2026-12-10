@@ -59,7 +59,7 @@ if(nav&&game&&!document.getElementById('combatTab')){
     if(t==='combat'){
       ['story','arts','weapons','items','quests','jianghu','goals','records','world'].forEach(x=>{const el=document.getElementById(x+'Tab');if(el)el.classList.add('hidden')});
       panel.classList.remove('hidden');renderSummary();
-    }else {panel.classList.add('hidden');oldTab(t);}
+    }else {panel.classList.add('hidden');const worldPanel=document.getElementById('worldTab');if(worldPanel)worldPanel.classList.add('hidden');oldTab(t);}
   };
   btn.onclick=()=>window.tab('combat');
   function renderSummary(){
