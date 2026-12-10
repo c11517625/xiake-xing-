@@ -53,6 +53,7 @@ window.XIAXING_WORLD = {
     ["一眼通神","取得武學後，該武學熟練程度直接達到最高級「返璞歸真」。"],
     ["武學複製能力","可複製他人武學；複製後熟練程度從最低級「初學」開始。"]
   ],
+  sectTierOdds: [["T0",10],["T1",30],["T1.5",40],["T2",70]],
   proficiency: ["初學","初窺門徑","略有小成","登堂入室","融會貫通","爐火純青","一代宗師","返璞歸真"],
   rules: [
     ["戰力公式","臂力×20＋根骨×20＋內息×20＋身法×20＋悟性×15＋福緣×5。"],
@@ -99,7 +100,7 @@ window.XIAXING_WORLD = {
     if(view==='demons')html='<p>十魔是個人高手席位，不代表其出身門派或世家整體為邪派。</p>'+D.demonSeats.map(x=>card(x,'十魔席位','個人稱號／出身')).join('');
     if(view==='special')html=D.specialArts.map(x=>card(x[0],x[2],x[1])).join('');
     if(view==='talents')html=D.talents.map(x=>card(x[0],x[1])).join('');
-    if(view==='rules')html=D.rules.map(x=>card(x[0],x[1])).join('')+card('熟練程度',D.proficiency.join(' → '));
+    if(view==='rules')html=D.rules.map(x=>card(x[0],x[1])).join('')+card('門派階級機率紀錄',D.sectTierOdds.map(x=>x[0]+' '+x[1]+'%').join('｜'))+card('熟練程度',D.proficiency.join(' → '));
     el.innerHTML=html||'尚無資料。';
   }
 })();
