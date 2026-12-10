@@ -72,7 +72,7 @@ function factionData(key){return DATA.find(x=>x.name===key)}
 const chapterCounts=[6,6,6,6,6,6,7,7];
 function chapterMeta(n){let left=n;for(let a=0;a<8;a++){if(left<chapterCounts[a])return {arc:a,local:left};left-=chapterCounts[a]}return {arc:7,local:6}}
 function progressFor(key){p.sagaProgress=p.sagaProgress||{};p.sagaProgress[key]=p.sagaProgress[key]||{completed:[],flags:{},era:1};return p.sagaProgress[key]}
-function weaponFor(key){const map={'華山派':'紫霞神劍','峨嵋派':'倚天劍','丐幫':'打狗棒','南宮世家':'帝王劍','唐門':'暴雨梨花針','魔教':'天魔劍','明教':'聖火令','武當派':'真武劍','全真教':'七星劍','崑崙派':'崑崙神劍','桃花島':'玉簫','少林派':'達摩禪杖'};return map[key]||''}
+function weaponFor(key){const map={'華山派':'紫霞神劍','峨嵋派':'倚天劍','丐幫':'打狗棒','南宮世家':'帝王劍','唐門':'暴雨梨花針','魔教':'天魔劍','明教':'聖火令','武當派':'真武劍','全真教':'七星劍','崑崙派':'崑崙神劍','桃花島':'玉簫','少林派':'達摩禪杖','密宗':'金剛降魔杵'};return map[key]||''}
 function makeNode(faction,n){
  const m=chapterMeta(n),arc=faction.arcs[m.arc],title=stageTitles[n],weapon=weaponFor(faction.name);
  const id=faction.name+'::'+(n+1);
@@ -176,6 +176,18 @@ const adventureStories=[
  {text:'真正持有聖火令的人現身，表示只願將信物交給能讓教內重歸團結的人。',choices:[['促成教內和解後接令','你取得聖火令。',{weapon:'聖火令'}],['請教主裁決','聖火令交回明教總壇，你獲得教中人情。',{item:'明教人情'}],['不取聖火令，公開陰謀','你避免派系相殘。',{stat:'福緣',n:4}]]}
  ]}
 ];
+adventureStories.push(
+ {title:'白龍刀沉江',weapon:'白龍刀',place:'大江沉船古渡',hook:'江湖傳聞，魔教舊日神兵白龍刀曾隨一艘沉船墜入大江，近來枯水露出船桅。',beats:[
+  {text:'枯水河灘露出半截沉船，船身刻著魔教舊徽。附近漁民不敢靠近，說夜裡常聽見刀鳴。',choices:[['先向漁民打聽沉船來歷','你得知沉船曾載著一名護刀使者。',{item:'沉船舊聞'}],['下水查看船艙','你找到被水草纏住的刀匣。',{item:'白龍刀刀匣線索',flag:'white_dragon_case'}],['沿岸尋找其他倖存者','一名老船工說出沉船前的異常。',{item:'老船工證詞'}]]},
+  {text:'船艙內有機關，刀匣旁還留著護刀人的遺書。遺書寫明白龍刀不可落入只求殺戮之人手中。',choices:[['破解機關再取刀','你安全打開刀匣。',{item:'護刀人遺書'}],['先將遺書帶回岸上','你找到遺書中提及的第二處藏刀地點。',{item:'第二藏刀地圖'}],['將刀匣交給魔教舊部','舊部願意告訴你真正的護刀規矩。',{item:'魔教護刀規矩'}]]},
+  {text:'白龍刀終於現世，刀身寒光映水。護刀人的遺願仍在，你必須決定如何處置這件神兵。',choices:[['承諾守住護刀規矩，取刀','你取得白龍刀。',{weapon:'白龍刀'}],['將白龍刀交還魔教','魔教舊部承諾記下這份恩情。',{item:'魔教護刀人情'}],['將刀重新封存','你不讓神兵再次引發殺戮。',{stat:'福緣',n:4}]]}
+ ]},
+ {title:'金剛降魔杵',weapon:'金剛降魔杵',place:'雪域古寺',hook:'雪域商旅帶來消息，一座封閉多年的古寺在暴雪後露出入口，寺中供奉的降魔杵疑似仍在。',beats:[
+  {text:'古寺門前有兩道不同年代的封印，僧人與商隊都不願先行入內。',choices:[['依古寺戒文解讀封印','你找到不傷害封印的開門方式。',{item:'古寺戒文'}],['詢問守寺僧人','老僧告訴你降魔杵曾用來守護難民。',{item:'守寺僧口述'}],['繞到後山尋找入口','你發現一條被雪掩埋的石階。',{item:'後山石階位置'}]]},
+  {text:'寺中壁畫記錄一場雪域災劫，降魔杵並非為爭鬥而鑄，而是護送百姓離開戰火的信物。',choices:[['修復壁畫缺損','你讀懂壁畫最後一段誓言。',{item:'護民誓言'}],['尋找供奉密室','你找到降魔杵所在的石龕。',{item:'石龕位置'}],['先協助寺外受困旅人','旅人帶你避開寺內殘存機關。',{stat:'福緣',n:3}]]},
+  {text:'金剛降魔杵就在石龕之中。守寺僧問你，力量究竟是為了降服他人，還是守護弱者。',choices:[['以守護之心承接傳承','你取得金剛降魔杵。',{weapon:'金剛降魔杵'}],['請寺僧繼續守護神兵','你得到密宗一脈的人情。',{item:'密宗守寺人情'}],['不取神兵，留下護民誓言','你記住這段傳承的真正意義。',{stat:'內息',n:4}]]}
+ ]}
+);
 function adventure(){
  const choices=adventureStories.filter(s=>!(p.completedStories||[]).includes(s.title));
  const story=choices[Math.floor(Math.random()*choices.length)];
