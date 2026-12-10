@@ -99,7 +99,7 @@ nav button:first-child{border-color:#9b8053}
 <section class="item" id="attributeSetup"><b>六大能力分配</b><p class="muted" id="attributePointsHint">共有 60 點，請自行分配，六項合計必須剛好 60 點。</p><div id="attributeInputs" class="stats"></div><p id="pointsLeft" class="muted">剩餘點數：60</p></section>
 <label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option value="普通人">普通人</option><option>富家</option><option>門派</option><option>世家</option><option value="隱藏門派">隱藏門派（隨機）</option><option>孤兒</option></select><div id="sectPickerWrap" class="hidden"><label for="sectPicker">選擇門派</label><select id="sectPicker"></select><p class="muted">所有門派皆可選擇，魔教僅能透過隨機出身取得。</p></div><p class="muted" id="originHint">隨機出身預覽會先決定結果，方便分配正確點數。</p>
 <p class="muted" id="sectAutoHint">門派與世家將由系統依出身自動安排，不提供手動挑選；魔教仍僅能透過隨機出身取得。</p>
-<p class="muted setup-note">從三歲開始你的人生。出身會影響初始條件與劇情；門派及世家身分由系統自動安排。魔教僅能透過隨機出身取得。</p>
+<p class="muted setup-note">從三歲開始你的人生。可自行選擇一般門派或世家出身；隱藏門派與魔教透過隨機出身取得。</p>
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
 <section id="game" class="hidden">
 <div class="card"><div class="top"><div><b id="hero"></b><div class="muted" id="info"></div><div class="muted" id="talentSummary"></div></div><span class="tag" id="rank">初入江湖</span></div><div class="stats" id="stats"></div><div id="powerSummary" class="item"></div><div id="resources"></div><p class="muted" id="date"></p></div>
@@ -121,6 +121,7 @@ function currentSetupOrigin(){return $('origin').value==='隨機'?randomOriginPr
 function updateRandomOriginHint(){const o=currentSetupOrigin();$('originHint').textContent=$('origin').value==='隨機'?'隨機出身預覽：'+o+'；本次需分配 '+(o==='孤兒'?120:60)+' 點。按下開始前不會再次抽取。':'目前出身：'+o+'；需分配 '+(o==='孤兒'?120:60)+' 點。'}
 const allSects=['華山派','古墓派','全真教','明教','武當派','峨嵋派','段氏','慕容世家','南宮世家','逍遙派','星宿派','雪山派','青城派','桃花島','丐幫','崆峒派','崑崙派','衡山派','嵩山派','終南派','少林派','恆山派','日月神教','密宗','歐陽世家','唐門','魔教'];
 const selectableSects=allSects.filter(x=>x!=='魔教'&&!['段氏','慕容世家','南宮世家','歐陽世家','唐門'].includes(x));
+const ordinarySects=selectableSects.filter(x=>!hiddenSects.includes(x));
 const sectTierOdds=[['T0',10],['T1',30],['T1.5',40],['T2',70]];
 const familyTierMap={'段氏世家':'T1','段氏':'T1','南宮世家':'T1','慕容世家':'T1','唐門世家':'T1.5','唐門':'T1.5','歐陽世家':'T1.5','歐陽':'T1.5'};
 const hiddenSects=['魔教','日月神教','逍遙派','明教','密宗','星宿派'];
@@ -222,7 +223,7 @@ const weaponCatalog=[
 ];
 function createPlayer(name,origin,chosenSect='',gender='男',allocatedStats=null){let s=allocatedStats||{根骨:10,悟性:10,臂力:10,身法:10,內息:10,福緣:10},items=[],arts=[],family='',sect='';
 if(origin==='世家'){let f=pick(families);family=f.name;name=name||makeName(f.surname)}
-if(origin==='門派'){sect=selectableSects.includes(chosenSect)?chosenSect:pick(selectableSects)}
+if(origin==='門派'){sect=selectableSects.includes(chosenSect)?chosenSect:pick(ordinarySects)}
 if(origin==='隱藏門派'){sect=pick(hiddenSects)}
 if(!name)name=makeName();
 if(origin==='富家')items.push('碎銀×20');if(origin==='世家')items.push('家傳玉佩');
