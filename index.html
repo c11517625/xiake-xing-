@@ -401,5 +401,5 @@ function scene(id){
   tab('story');
 }
 $('start').onclick=begin;$('load').onclick=readSave;$('save').onclick=()=>save(false);$('title').onclick=()=>{save(true);$('game').classList.add('hidden');$('setup').classList.remove('hidden')};$('restart').onclick=()=>{if(confirm('確定重新開始？目前存檔將被覆蓋。')){localStorage.removeItem(KEY);$('game').classList.add('hidden');$('setup').classList.remove('hidden')}};if(!localStorage.getItem(KEY))$('load').disabled=true;
-</script></body></html>
+</script><script src="./world-data.js"></script></body></html>
 <!-- deployment-refresh-2026-12-02 -->
