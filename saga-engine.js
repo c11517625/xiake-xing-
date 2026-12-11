@@ -108,7 +108,7 @@ function makeHuashanNode(n){
  {title:'天下劍道',beats:[
   ['華山風波平息後，玄清真人安排門中弟子參與天下劍道盛會。岳寒山希望以華山正統之名立威，沈無涯則提醒你，真正的劍道不在勝負，而在能否看懂對手。', [['依門派劍法應戰','你以扎實根基守住華山聲譽。',{flag:'hua_tournamentOrthodox'}],['以破招應變','你不拘泥固定招式，令對手難以預料。',{flag:'hua_tournamentAdapt'}],['重視切磋而非名次','你結識不同門派的劍客，拓展眼界。',{flag:'hua_tournamentFriends'}]]],
   ['比試間，無名劍客再次出現。他看過你的劍後，問你是否仍把自己視為劍宗或氣宗的一員。這一次，你已知道兩脈爭執背後真正失去的是彼此信任。', [['承認自己出身一脈','你願意承接傳統，也不否認其他道路。',{flag:'hua_acceptLineage'}],['回答劍道不分門戶','無名劍客點頭，願意再談獨孤遺意。',{flag:'hua_beyondLineage'}],['暫不回答','你認為答案應由往後行動證明。',{flag:'hua_noAnswer'}]]],
-  ['玄清真人的紫霞試煉最後一關，是在內息、心境與悟性之間取得平衡。若你此前完成各項考驗，他便將紫霞神功的修習法門交給你；否則仍可留下日後再試的機會。', [['以穩定內息完成試煉','你展現持守之力，獲得紫霞神功傳授資格。',{flag:'hua_zixiaReady',art:'紫霞神功',grade:'神級',value:90}],['以心境與悟性應對','你不求速成，明白紫霞真意在於內外相合。',{flag:'hua_zixiaReady',art:'紫霞神功',grade:'神級',value:90}],['請求日後再試','玄清尊重你的決定，傳承仍為你保留。',{flag:'hua_zixiaLater'}]]]
+  ['玄清真人的紫霞試煉最後一關，是在內息、心境與悟性之間取得平衡。若你此前完成各項考驗，他便將紫霞神功的修習法門交給你；否則仍可留下日後再試的機會。', [['以穩定內息完成試煉','你展現持守之力，獲得紫霞神功傳授資格。',{flag:'hua_zixiaReady'}],['以心境與悟性應對','你不求速成，明白紫霞真意在於內外相合。',{flag:'hua_zixiaReady',art:'紫霞神功',grade:'神級',value:90}],['請求日後再試','玄清尊重你的決定，傳承仍為你保留。',{flag:'hua_zixiaLater'}]]]
  ]},
  {title:'紫霞問劍',beats:[
   ['華山重新安定，玄清真人召集門中眾人，請你說明這場風波之後，華山應走向何方。顧長風、陸千城、柳清霜與岳寒山各有看法，沒有人能替你作答。', [['守住舊制，逐步修補','你選擇保留門規，同時承認過去的錯誤。',{flag:'hua_endingTradition'}],['合併兩脈，重訂傳承','你主張不再以劍宗、氣宗分高下。',{flag:'hua_endingUnity'}],['讓新一代自行開創','你不替後人決定道路，只留下完整史料。',{flag:'hua_endingNew'}]]],
@@ -191,6 +191,7 @@ window.renderStoryArc=function(s){
    if(a.step>=s.beats.length){
     p.completedStories=p.completedStories||[];if(!p.completedStories.includes(s.title))p.completedStories.push(s.title);
     if(s.sagaInfo){const g=progressFor(s.sagaInfo.faction);if(!g.completed.includes(s.sagaInfo.index))g.completed.push(s.sagaInfo.index);g.completed.sort((x,y)=>x-y);
+      if(s.sagaInfo.faction==='華山派'&&s.sagaInfo.index===6){const mind=g.flags.hua_mindPassed||g.flags.hua_truthTrial||g.flags.hua_mercyTrial||g.flags.hua_carefulTrial;const inner=g.flags.hua_breathPassed||g.flags.hua_mindPassed;const heart=g.flags.hua_truthTrial||g.flags.hua_mercyTrial||g.flags.hua_carefulTrial;if(inner&&mind&&heart&&!g.flags.hua_zixiaAwarded){addArt('紫霞神功','神級',90);g.flags.hua_zixiaAwarded=true;log('你通過紫霞三試，正式習得紫霞神功。');}}
       const clue=s.sagaInfo.weaponReward?'weapon_clue_'+s.sagaInfo.weaponReward:'';if(clue&&g.flags[clue]&&s.sagaInfo.weaponReward){const w=s.sagaInfo.weaponReward;addWeapon(w);log('奇遇獲得兵器：'+w+'。');}
     }
     p.activeStory=null;p.scene='worldHub';save(true);
