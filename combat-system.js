@@ -48,7 +48,6 @@ function calculatePlayer(player){
   leftName=e.palm2||e.leftArt||'';
  }else{
   rightName=e.weapon1?(e.weaponArt1||e.rightArt||e.weaponArt||''):'';
-  if(!rightName)rightName=(arts.find(a=>['劍法','刀法'].includes(inferType(a)))||{}).name||'';
   leftName=e.palm1||e.leftArt||'';
  }
  const slots={rightArt:rightName,leftArt:leftName,innerArt:e.innerArt||'',lightness:e.lightness||''};
