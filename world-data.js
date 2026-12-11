@@ -77,7 +77,7 @@ window.XIAXING_WORLD = {
     const b=document.createElement('button');b.dataset.tab='world';b.textContent='世界設定';
     nav.appendChild(b);
     const sec=document.createElement('section');sec.id='worldTab';sec.className='card hidden';
-    sec.innerHTML='<h2>江湖世界志</h2><p class="muted">收錄已討論的勢力、頂尖高手、特殊武學與遊戲規則。標示「待完整設計」的勢力不代表故事已完成。</p><div class="row"><button data-world-view="factions">勢力名冊</button><button data-world-view="saints">天下十聖</button><button data-world-view="demons">天下十魔</button><button data-world-view="special">特殊武學</button><button data-world-view="talents">天賦</button><button data-world-view="rules">核心規則</button></div><div id="worldContent" style="margin-top:12px"></div>';
+    sec.innerHTML='<h2>江湖世界志</h2><p class="muted">收錄已討論的勢力、頂尖高手、特殊武學與遊戲規則。標示「待完整設計」的勢力不代表故事已完成。</p><div class="row"><button data-world-view="factions">勢力名冊</button><button data-world-view="saints">掌門家主</button><button data-world-view="demons">天下十魔</button><button data-world-view="special">特殊武學</button><button data-world-view="talents">天賦</button><button data-world-view="rules">核心規則</button></div><div id="worldContent" style="margin-top:12px"></div>';
     game.appendChild(sec);
   }
   const originalTab=window.tab;
