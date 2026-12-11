@@ -99,7 +99,7 @@ function makeNode(faction,n){
  if(reward)finalChoices.push(['追尋兵器傳承線索','你找到通往「'+reward+'」的真正線索；是否能取得，仍要看後續奇遇。',{item:'兵器傳承線索：'+reward,flag:'weapon_clue_'+reward}]);
  const beat3={text:'事情來到暫時的分水嶺。'+faction.name+'中有人希望你給出答案，也有人希望你永遠不要再追問。你已經掌握足以改變局面的線索，但這並不代表所有謎團都已解開。',choices:finalChoices.slice(0,4)};
  if(reward)beat3.choices[3]=['追尋兵器傳承線索','你找到通往「'+reward+'」的真正線索；是否能取得，仍要看後續奇遇。',{item:'兵器傳承線索：'+reward,flag:'weapon_clue_'+reward}];
- return {cat:'門派恩怨',sect:faction.name,title:faction.name+'・'+(n+1).toString().padStart(2,'0')+' '+title,beats:[beat1,beat2,beat3],sagaInfo:{faction:faction.name,index:n,arc:m.arc,arcTitle:arc,id,weaponReward:reward}};
+ return {cat:'門派恩怨',sect:faction.name,title:faction.name+'・'+title,beats:[beat1,beat2,beat3],sagaInfo:{faction:faction.name,index:n,arc:m.arc,arcTitle:arc,id,weaponReward:reward}};
 }
 const ALL=[];
 DATA.forEach(f=>{for(let n=0;n<50;n++){const s=makeNode(f,n);ALL.push(s);if(typeof storyLibrary!=='undefined'&&!storyLibrary.some(x=>x.title===s.title))storyLibrary.push(s)}});
