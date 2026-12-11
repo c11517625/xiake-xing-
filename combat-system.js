@@ -42,7 +42,7 @@ function calculatePlayer(player){
  let rightName='',leftName='';
  if(e.style==='doubleWeapon'){
   rightName=e.weapon2?(e.weaponArt2||e.rightArt||''):'';
-  leftName=e.weapon1?(e.weaponArt1||e.leftArt||''):';
+  leftName=e.weapon1?(e.weaponArt1||e.leftArt||''):'';
  }else if(e.style==='doublePalm'){
   rightName=e.palm1||e.rightArt||'';
   leftName=e.palm2||e.leftArt||'';
