@@ -96,9 +96,9 @@ nav button:first-child{border-color:#9b8053}
 <label>角色性別</label><select id="gender"><option value="男">男</option><option value="女">女</option></select>
 <label>角色姓名</label><input id="name" maxlength="12" placeholder="不填則隨機生成姓名">
 <section class="item" id="talentPanel"><b>先天天賦</b><p class="muted">新人生開始時，系統會依出身、門派階級抽取 5 個不重複天賦，抽完一次公布。</p><div id="talentPreview" class="muted">尚未抽取；孤兒固定擁有「極強根骨」。</div></section>
-<section class="item" id="attributeSetup"><b>六大能力分配</b><p class="muted" id="attributePointsHint">共有 60 點，請自行分配，六項合計必須剛好 60 點。</p><div id="attributeInputs" class="stats"></div><p id="pointsLeft" class="muted">剩餘點數：60</p></section>
 <label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option value="普通人">普通人</option><option>富家</option><option>門派</option><option>世家</option><option value="隱藏門派">隱藏門派（隨機）</option><option>孤兒</option></select><div id="sectPickerWrap" class="hidden"><label for="sectPicker">選擇門派</label><select id="sectPicker"></select><p class="muted">所有門派皆可選擇，魔教僅能透過隨機出身取得。</p></div><p class="muted" id="originHint">隨機出身預覽會先決定結果，方便分配正確點數。</p>
 <p class="muted" id="sectAutoHint">門派與世家將由系統依出身自動安排，不提供手動挑選；魔教仍僅能透過隨機出身取得。</p>
+<section class="item" id="attributeSetup"><b>六大能力分配</b><p class="muted" id="attributePointsHint">共有 60 點，請自行分配，六項合計必須剛好 60 點。</p><div id="attributeInputs" class="stats"></div><p id="pointsLeft" class="muted">已分配：60／60　｜　剩餘點數：0</p></section>
 <p class="muted setup-note">從三歲開始你的人生。可自行選擇一般門派或世家出身；隱藏門派與魔教透過隨機出身取得。</p>
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
 <section id="game" class="hidden">
@@ -288,6 +288,9 @@ setupAttributes();
 $('origin').addEventListener('change',()=>{
  if($('origin').value==='隨機')randomOriginPreview=randomOrigin();
  updateSectChoice();
+ const limit=pointsForOrigin(currentSetupOrigin()),base=limit/6;
+ attributeNames.forEach(k=>{const el=$('attr_'+k);if(el){el.value=String(base);el.min='0';el.max=String(limit)}});
+ lastPointPool=limit;
  updatePointCounter();
 });
 function begin(){let selectedOrigin=$('origin').value,randomStart=selectedOrigin==='隨機',o=randomStart?randomOriginPreview:selectedOrigin;let chosen=o==='門派'&&!randomStart?$('sectPicker').value:'';let stats;try{stats=readAllocatedStats(pointsForOrigin(o))}catch(e){alert(e.message);return}p=createPlayer($('name').value.trim(),o,chosen,$('gender').value,stats);$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('talentPreview').textContent='抽取完成（'+p.talentTier+'）：'+p.talentDetails.map(t=>t.name+'【'+t.rarity+'】').join('、');log('三歲出生，性別：'+p.gender+'，出身：'+o+'，天賦：'+p.talents.join('、')+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')
