@@ -556,7 +556,7 @@ function showMagicCult(){p.magicCult=p.magicCult||{stage:0,father:{name:'天魔�
 const lifeGoals=['武道之路｜成為天下第一','門派之路｜成為掌門或宗主','復仇之路｜查明仇怨並完成復仇','傳承之路｜尋得失傳武學與神兵','俠義之路｜成為名滿天下的大俠','隱世之路｜遠離紛爭，追求武學極致','魔道之路｜改變魔教與武林秩序'];
 function chooseLifeGoal(){let msg='選擇你這一世想追尋的方向：\\n'+lifeGoals.map((x,i)=>(i+1)+'．'+x).join('\\n')+'\\n0．暫時不設定';let n=Number(prompt(msg,'1'));if(!Number.isInteger(n)||n<0||n>lifeGoals.length)return;p.goal=n?lifeGoals[n-1]:null;log('人生目標：'+(p.goal||'暫不設定'));draw();worldHub()}
 function seekMentor(){if(p.mentor){alert('你已有師父：'+p.mentor.name+'。可以先維持這段師徒關係。');return}let names=['青衫老人','玄衣道長','落魄刀客','白髮女俠','隱居僧人','無名劍客'];let arts=[['流雲步','二流',30],['養氣訣','二流',32],['斷水刀法','一流',48],['清心掌','二流',35],['羅漢吐納法','一流',45],['無名劍式','一流',50]];let i=Math.floor(Math.random()*names.length),a=arts[i];p.mentor={name:names[i],relation:'初識',trust:20,art:a[0]};addArt(a[0],a[1],a[2]);addNews('傳聞'+p.mentor.name+'收了一名有緣弟子。');log('拜'+p.mentor.name+'為師，習得'+a[0]+'。');draw();alert('你遇見'+p.mentor.name+'，對方願意收你為徒，並傳授'+a[0]+'。');worldHub()}
-function meetRival(){if(p.rival){alert('你已經有宿敵：'+p.rival.name+'。');return}let names=['冷孤雲','沈無咎','慕容斷','葉驚寒','顧長夜','楚天行'];let n=pick(names);let power=Math.max(300,Math.floor((p.stats.臂力*20+p.stats.根骨*20+p.stats.內息*20+p.stats.身法*20+p.stats.悟性*15+p.stats.福緣*5)*(0.8+Math.random()*.4)));p.rival={name:n,power,relation:'互相較勁',wins:0,losses:0};addNews('江湖出現一名與你年紀相仿的高手'+n+'，外界開始比較你們的實力。');log('結識宿敵：'+n+'，初始戰力約'+power+'。');draw();worldHub()}
+function meetRival(){if(p.rival){alert('你已經有宿敵：'+p.rival.name+'。');return}let names=['冷孤雲','沈無咎','慕容斷','葉驚寒','顧長夜','楚天行'];let n=pick(names);let own=window.XIAXING_COMBAT?window.XIAXING_COMBAT.calculatePlayer(p).total:(p.stats.臂力*25+p.stats.根骨*10+p.stats.內息*25+p.stats.身法*20+p.stats.悟性*5+p.stats.福緣*15);let power=Math.max(800,Math.floor(own*(0.8+Math.random()*.4)));p.rival={name:n,power,relation:'互相較勁',wins:0,losses:0};addNews('江湖出現一名與你年紀相仿的高手'+n+'，外界開始比較你們的實力。');log('結識宿敵：'+n+'，初始戰力約'+power+'。');draw();worldHub()}
 function trainMartialArt(){if(!p.arts.length){alert('你目前沒有武功可以修練，先尋找師父或武學傳承吧。');return}let a=p.arts[0],stages=['初學','初窺門徑','略有小成','登堂入室','融會貫通','爐火純青','一代宗師','返璞歸真'];let i=stages.indexOf(a.stage);if(i<0)i=0;if(i<stages.length-1){a.stage=stages[i+1];addNews('你在'+a.name+'上有所突破，境界提升至'+a.stage+'。')}else{a.value=Math.min(100,a.value+1);addNews('你反覆琢磨'+a.name+'，對招式細節又有新的體會。')}advanceTime(30);log('專心修練'+a.name+'，目前熟練度：'+a.stage+'。');draw();worldHub()}
 function challengeRival(){if(!p.rival){alert('目前還沒有宿敵。先結識一位長期競爭對手吧。');return}startRivalCombat()}
 function startRivalCombat(){
@@ -576,14 +576,14 @@ function renderRivalBattle(){
 }
 function rivalBattleTurn(action){
  const b=p&&p.battle;if(!b)return;
- const c=window.XIAXING_COMBAT,arts=p.arts||[],power=c.calculatePlayer(p),art=arts.find(a=>a.name===(power.attackArts||[])[0])||null;
+ const c=window.XIAXING_COMBAT,arts=p.arts||[],power=c.calculatePlayer(p),attackArts=(power.attackArts||[]).map(n=>arts.find(a=>a.name===n)).filter(Boolean);
  let guarding=false,evading=false,raw=0;
  if(action==='attack'||action==='skill'){
   if(action==='skill'&&p.qiBlood<10){alert('內力不足，無法施展武學。');return}
   if(action==='skill'){p.qiBlood=Math.max(0,p.qiBlood-10);p.inner=p.qiBlood}
-  raw=art?c.damage(Math.max(20,power.attributes.臂力),art)*(action==='skill'?1.45:0.85):Math.max(25,power.attributes.臂力)*(action==='skill'?2.1:1.25);
+  raw=attackArts.length?attackArts.reduce((sum,a)=>sum+c.damage(Math.max(20,power.attributes.臂力),a),0)*(action==='skill'?1.2:0.7):Math.max(25,power.attributes.臂力)*(action==='skill'?2.1:1.25);
   const dealt=c.afterDefense(raw,b.enemyDefense);b.enemyHp=Math.max(0,b.enemyHp-dealt);
-  b.log.push('你'+(action==='skill'?'施展'+art.name:'發動攻勢')+'，對'+b.enemyName+'造成 '+Math.round(dealt)+' 點傷害。');
+  b.log.push('你'+(action==='skill'?'施展'+attackArts.map(a=>a.name).join('、'):'發動攻勢')+'，對'+b.enemyName+'造成 '+Math.round(dealt)+' 點傷害。');
  }else if(action==='defend'){guarding=true;b.log.push('你沉下重心，凝神防守，準備化解對方攻勢。')}
  else if(action==='dodge'){evading=true;b.log.push('你運起身法，準備避開對方攻勢。')}
  else if(action==='recover'){p.qiBlood=Math.min(p.qiBloodMax,p.qiBlood+18);p.inner=p.qiBlood;b.playerHp=Math.min(b.playerMaxHp,b.playerHp+Math.round(b.playerMaxHp*.025));b.log.push('你調勻內息，恢復18點內力與少量體力。')}
