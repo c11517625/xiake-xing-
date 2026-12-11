@@ -77,7 +77,7 @@ window.XIAXING_WORLD = {
     const b=document.createElement('button');b.dataset.tab='world';b.textContent='世界設定';
     nav.appendChild(b);
     const sec=document.createElement('section');sec.id='worldTab';sec.className='card hidden';
-    sec.innerHTML='<h2>江湖世界志</h2><p class="muted">收錄已討論的勢力、頂尖高手、特殊武學與遊戲規則。標示「待完整設計」的勢力不代表故事已完成。</p><div class="row"><button data-world-view="factions">勢力名冊</button><button data-world-view="saints">掌門家主</button><button data-world-view="demons">天下十魔</button><button data-world-view="special">特殊武學</button><button data-world-view="talents">天賦</button><button data-world-view="rules">核心規則</button></div><div id="worldContent" style="margin-top:12px"></div>';
+    sec.innerHTML='<h2>江湖世界志</h2><p class="muted">收錄已討論的勢力、頂尖高手、特殊武學與遊戲規則。標示「待完整設計」的勢力不代表故事已完成。</p><div class="row"><button data-world-view="factions">勢力名冊</button><button data-world-view="stories">門派故事</button><button data-world-view="saints">掌門家主</button><button data-world-view="demons">天下十魔</button><button data-world-view="special">特殊武學</button><button data-world-view="talents">天賦</button><button data-world-view="rules">核心規則</button></div><div id="worldContent" style="margin-top:12px"></div>';
     game.appendChild(sec);
   }
   const originalTab=window.tab;
@@ -96,6 +96,7 @@ window.XIAXING_WORLD = {
   function renderWorld(view){
     const el=document.getElementById('worldContent');let html='';
     if(view==='factions')html=D.factions.map(x=>card(x[0],x[3],x[1]+'・'+x[2])).join('');
+    if(view==='stories'){const stories=window.XIAXING_SAGA_DATA||[];html=stories.map(s=>card(s.name,s.theme+'<br><b>故事脈絡：</b>'+s.arcs.join(' → '),'門派／世家主線')).join('')||'故事資料載入中。';}
     if(view==='saints')html='<p>天魔與問天三仙高於十聖。三仙分別來自全真、華山、武當，三人聯手才能抗衡天魔。</p>'+D.saints.map(x=>card(x[1],x[0],x[2])).join('');
     if(view==='demons')html='<p>十魔是個人高手席位，不代表其出身門派或世家整體為邪派。</p>'+D.demonSeats.map(x=>card(x,'十魔席位','個人稱號／出身')).join('');
     if(view==='special')html=D.specialArts.map(x=>card(x[0],x[2],x[1])).join('');
