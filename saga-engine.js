@@ -142,6 +142,7 @@ function makeLegacyNode(faction,n){
  ];
  const d=data[n],opts=d[2].split('|'),prefix=q?'全真':'古墓';
  const first=[];for(let i=0;i<3;i++)first.push([opts[i*2],opts[i*2+1],{flag:(q?'qz':'gm')+'_'+n+'_'+i,item:i===0?prefix+'・'+d[0]+'線索':undefined}]);
+ if(q&&n===3){first[0][2].art='一劍化三清';first[0][2].grade='一流';first[0][2].value=45;}if(q&&n===4){first[1][2].art='左右互搏';first[1][2].grade='神級';first[1][2].value=90;}if(!q&&n===2){first[0][2].art='玉女功';first[0][2].grade='不入流';first[0][2].value=20;first[1][2].art='玉女劍法';first[1][2].grade='不入流';first[1][2].value=20;}if(!q&&n===6&&first[2])first[2][2].flag='gm_loveSorrow';
  const scenes=[{text:d[1],choices:first},
  {text:q?'你整理線索時，發現它與先前經歷相互呼應。師長提醒，全真修行講求循序漸進，越高深的傳承越不能急於求成。':'你將新線索帶回古墓。黃衫女子提醒，古墓傳承重視自守，武學與祖師往事不可被外人任意利用。',choices:[['整理線索','你把未解之處記錄下來。',{flag:(q?'qz':'gm')+'_record_'+n,item:prefix+'・'+d[0]+'記錄'}],['向師長回報','你得到後續追查方向。',{flag:(q?'qz':'gm')+'_report_'+n}],['暫不深究','你保留線索，先完成眼前責任。',{flag:(q?'qz':'gm')+'_defer_'+n}]]},
  {text:q?'夜深後，你再次回想王重陽的道統。全真武學不只靠秘笈延續，同道如何相處也是修行的一部分。':'夜深後，你再次讀過林朝英留下的字句。古墓真正守護的不是一段情愛傳說，而是每代弟子選擇自身道路的自由。',choices:[['將心得融入修行','你讓體悟慢慢沉澱。',{stat:q?'內息':'悟性',n:2}],['與同門分享','你與同門分享經歷，彼此理解更深。',{flag:(q?'qz':'gm')+'_share_'+n}],['獨自保留體悟','你選擇暫不對外談論。',{flag:(q?'qz':'gm')+'_private_'+n}]]}];
