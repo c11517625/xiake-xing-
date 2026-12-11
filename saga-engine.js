@@ -1,4 +1,4 @@
-/* 《俠客行》門派長篇引擎：每勢力八大主線、五十小章；保留自由探索與奇遇。 */
+/* 《俠客行》門派故事引擎：以連續事件與前置選擇推進，不向玩家展示章節計數。 */
 (function(){
 'use strict';
 const DATA=window.XIAXING_SAGA_DATA||[];
@@ -110,11 +110,11 @@ window.openMainSaga=function(){
  const g=progressFor(key),n=g.completed.length;
  if(n>=50){g.era=Math.max(2,g.era||2);$('chapter').textContent=f.name+'・新時代篇章';$('kind').textContent='長篇延續';$('story').textContent='你已走過'+f.name+'的八大主線、五十個小章節。這並不是人生結局。新的掌門、更迭的人物、舊日選擇留下的恩怨，都將成為下一時代的起點。你可以繼續自由闖蕩，也可以開啟新時代的延伸故事。';$('choices').innerHTML='<button class="primary" onclick="window.XIAXING_SAGA_ENGINE.startNextEra()">開啟新時代延伸篇章</button><button onclick="worldHub()">返回江湖</button>';tab('story');return}
  const m=chapterMeta(n),node=ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n);
- $('chapter').textContent=f.name+'・大主線'+(m.arc+1)+'／8：'+f.arcs[m.arc]+'｜小章'+(n+1)+'／50';
+ $('chapter').textContent=f.name+'・'+stageTitles[n];
  $('kind').textContent='門派長篇主線・'+f.arcs[m.arc];
  $('story').textContent='【本門長篇故事】\n'+f.theme+'\n\n【目前進度】大主線 '+(m.arc+1)+'／8・'+f.arcs[m.arc]+'\n小章 '+(n+1)+'／50：'+stageTitles[n]+'\n\n'+(g.flags['saga_open_'+(n-1)]?'上一段留下的未解之謎仍在發酵。':'前面的故事與選擇已經成為你在門中的名聲。')+'\n\n這一小章包含三段劇情與多個選擇；你做出的決定會留下線索、人情與後續影響。';
  $('choices').innerHTML='';
- const b=document.createElement('button');b.className='primary';b.textContent='開始本章故事｜'+node.title;b.onclick=()=>startStory(node);$('choices').appendChild(b);
+ const b=document.createElement('button');b.className='primary';b.textContent='繼續故事｜'+node.title;b.onclick=()=>startStory(node);$('choices').appendChild(b);
  const side=document.createElement('button');side.textContent='查看本門其他奇遇';side.onclick=()=>window.XIAXING_SAGA_ENGINE.adventure();$('choices').appendChild(side);
  const back=document.createElement('button');back.textContent='返回自由江湖';back.onclick=worldHub;$('choices').appendChild(back);tab('story');
 };
@@ -130,7 +130,7 @@ window.startStory=function(s){if(s&&s.sagaInfo){p.activeStory={title:s.title,ste
 window.renderStoryArc=function(s){
  const a=p.activeStory;if(!a||!s)return;
  const beat=s.beats[a.step];if(!beat){worldHub();return}
- $('chapter').textContent=(s.sagaInfo?'大主線'+(s.sagaInfo.arc+1)+'・小章'+(s.sagaInfo.index+1)+'｜':'')+s.title+'・'+(a.step+1)+'／'+s.beats.length;
+ $('chapter').textContent=s.title;
  $('kind').textContent=s.sagaInfo?'門派專屬長篇':'故事・'+s.cat;
  $('story').textContent=beat.text;$('choices').innerHTML='';
  beat.choices.forEach((c,i)=>{
@@ -147,8 +147,8 @@ window.renderStoryArc=function(s){
       const clue=s.sagaInfo.weaponReward?'weapon_clue_'+s.sagaInfo.weaponReward:'';if(clue&&g.flags[clue]&&s.sagaInfo.weaponReward){const w=s.sagaInfo.weaponReward;addWeapon(w);log('奇遇獲得兵器：'+w+'。');}
     }
     p.activeStory=null;p.scene='worldHub';save(true);
-    $('chapter').textContent=s.title+'・本章完結';$('kind').textContent='故事紀錄';
-    $('story').textContent=c[1]+'\n\n本章故事暫告一段落。你的選擇、線索、人情與取得的物品已記錄；下一章會承接目前進度。';
+    $('chapter').textContent=s.title;$('kind').textContent='故事紀錄';
+    $('story').textContent=c[1]+'\n\n眼前的風波暫時告一段落，但留下的線索、人情與未解恩怨仍會影響往後的江湖。';
     $('choices').innerHTML='<button class="primary" id="sagaNext">繼續門派長篇</button><button id="sagaHub">返回自由江湖</button>';
     $('sagaNext').onclick=()=>window.openMainSaga();$('sagaHub').onclick=()=>worldHub();
    }else renderStoryArc(s);
