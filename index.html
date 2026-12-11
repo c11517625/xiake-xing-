@@ -581,7 +581,8 @@ function rivalBattleTurn(action){
  if(action==='attack'||action==='skill'){
   if(action==='skill'&&p.qiBlood<10){alert('內力不足，無法施展武學。');return}
   if(action==='skill'){p.qiBlood=Math.max(0,p.qiBlood-10);p.inner=p.qiBlood}
-  raw=attackArts.length?attackArts.reduce((sum,a)=>sum+c.damage(Math.max(20,power.attributes.臂力),a),0)*(action==='skill'?1.2:0.7):Math.max(25,power.attributes.臂力)*(action==='skill'?2.1:1.25);
+  const proficiencyFactor=attackArts.length?1+Math.max(...attackArts.map(a=>c.mult(a)))*.15:1;
+  raw=Math.max(80,power.attributes.臂力*(action==='skill'?.95:.68)*proficiencyFactor);
   const dealt=c.afterDefense(raw,b.enemyDefense);b.enemyHp=Math.max(0,b.enemyHp-dealt);
   b.log.push('你'+(action==='skill'?'施展'+attackArts.map(a=>a.name).join('、'):'發動攻勢')+'，對'+b.enemyName+'造成 '+Math.round(dealt)+' 點傷害。');
  }else if(action==='defend'){guarding=true;b.log.push('你沉下重心，凝神防守，準備化解對方攻勢。')}
@@ -590,7 +591,7 @@ function rivalBattleTurn(action){
  if(b.enemyHp<=0){finishRivalCombat(true);return}
  const chance=Math.min(.72,power.dodge+(evading?.22:0));
  if(evading&&Math.random()<chance)b.log.push('你成功避開'+b.enemyName+'的反擊。');
- else{let enemyRaw=(b.enemyPower/30)*(.8+Math.random()*.4),incoming=c.afterDefense(enemyRaw,power.defense);if(guarding)incoming*=.42;b.playerHp=Math.max(0,b.playerHp-incoming);b.log.push(b.enemyName+'反擊，對你造成 '+Math.round(incoming)+' 點傷害。'+(guarding?'（防守減傷）':''))}
+ else{let enemyRaw=(b.enemyPower/60)*(.8+Math.random()*.4),incoming=c.afterDefense(enemyRaw,power.defense);if(guarding)incoming*=.42;b.playerHp=Math.max(0,b.playerHp-incoming);b.log.push(b.enemyName+'反擊，對你造成 '+Math.round(incoming)+' 點傷害。'+(guarding?'（防守減傷）':''))}
  b.turn++;if(b.playerHp<=0){finishRivalCombat(false);return}
  save(true);draw();renderRivalBattle();
 }
