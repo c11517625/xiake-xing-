@@ -40,14 +40,15 @@ function battlePower(stats,arts=[],bonus=0,slots={}){
 function calculatePlayer(player){
  const stats=player.stats||{},arts=player.arts||[],e=player.equipment||{};
  let rightName='',leftName='';
+ const weaponArts=arts.filter(a=>['劍法','刀法'].includes(inferType(a)));
  if(e.style==='doubleWeapon'){
-  rightName=e.weapon2?(e.weaponArt2||e.rightArt||''):'';
-  leftName=e.weapon1?(e.weaponArt1||e.leftArt||''):'';
+  rightName=e.weapon2?(e.weaponArt2||e.rightArt||(weaponArts.find(a=>a.name!==e.weaponArt1)||{}).name||''):'';
+  leftName=e.weapon1?(e.weaponArt1||e.leftArt||(weaponArts[0]||{}).name||''):'';
  }else if(e.style==='doublePalm'){
   rightName=e.palm1||e.rightArt||'';
   leftName=e.palm2||e.leftArt||'';
  }else{
-  rightName=e.weapon1?(e.weaponArt1||e.rightArt||e.weaponArt||''):'';
+  rightName=e.weapon1?(e.weaponArt1||e.rightArt||e.weaponArt||(weaponArts[0]||{}).name||''):'';
   leftName=e.palm1||e.leftArt||'';
  }
  const slots={rightArt:rightName,leftArt:leftName,innerArt:e.innerArt||'',lightness:e.lightness||''};
