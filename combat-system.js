@@ -41,8 +41,8 @@ function calculatePlayer(player){
  const stats=player.stats||{},arts=player.arts||[],e=player.equipment||{};
  let rightName='',leftName='';
  if(e.style==='doubleWeapon'){
-  rightName=e.weapon1?(e.weaponArt1||e.rightArt||''):'';
-  leftName=e.weapon2?(e.weaponArt2||e.leftArt||''):'';
+  rightName=e.weapon2?(e.weaponArt2||e.rightArt||''):'';
+  leftName=e.weapon1?(e.weaponArt1||e.leftArt||''):';
  }else if(e.style==='doublePalm'){
   rightName=e.palm1||e.rightArt||'';
   leftName=e.palm2||e.leftArt||'';
