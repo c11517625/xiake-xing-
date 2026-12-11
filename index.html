@@ -246,11 +246,50 @@ updateSectChoice();
 const attributeNames=['臂力','根骨','內息','身法','悟性','福緣'];
 function pointsForOrigin(origin){return origin==='孤兒'?120:60}
 let lastPointPool=null;
-function readAllocatedStats(requiredPoints){const stats={};let total=0;attributeNames.forEach(k=>{const v=Math.floor(Number(document.getElementById('attr_'+k).value));if(!Number.isFinite(v)||v<0||v>requiredPoints)throw new Error('每項能力需介於 0 至 '+requiredPoints+' 點');stats[k]=v;total+=v});if(total!==requiredPoints)throw new Error('六大能力必須剛好分配 '+requiredPoints+' 點，目前為 '+total+' 點');return stats}
-function updatePointCounter(){const o=currentSetupOrigin(),limit=pointsForOrigin(o);if(lastPointPool!==null&&lastPointPool!==limit){attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)el.value=limit/6})}lastPointPool=limit;let total=0;attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)total+=Math.max(0,Math.floor(Number(el.value)||0))});const left=limit-total;$('pointsLeft').textContent='已分配：'+total+'／'+limit+'　｜　剩餘點數：'+left;$('pointsLeft').style.color=left===0?'#a8d8bd':'#f0d39a';$('attributePointsHint').textContent='目前出身 '+o+'，共有 '+limit+' 點；六項合計必須剛好 '+limit+' 點。';attributeNames.forEach(k=>{const el=document.getElementById('attr_'+k);if(el)el.max=limit});updateRandomOriginHint()}
-function setupAttributes(){const limit=pointsForOrigin(currentSetupOrigin()),base=limit/6;const defaults={臂力:base,根骨:base,內息:base,身法:base,悟性:base,福緣:base};$('attributeInputs').innerHTML=attributeNames.map(k=>'<div class="attribute-control"><label for="attr_'+k+'">'+k+'</label><input id="attr_'+k+'" type="number" min="0" max="120" step="1" value="'+defaults[k]+'"></div>').join('');attributeNames.forEach(k=>document.getElementById('attr_'+k).addEventListener('input',updatePointCounter));updatePointCounter()}
+function readAllocatedStats(requiredPoints){
+ const stats={};let total=0;
+ for(const k of attributeNames){
+  const el=$('attr_'+k),raw=el?el.value:'',v=raw.trim()===''?NaN:Number(raw);
+  if(!Number.isInteger(v)||v<0||v>requiredPoints)throw new Error(k+'必須是 0 至 '+requiredPoints+' 之間的整數');
+  stats[k]=v;total+=v;
+ }
+ if(total!==requiredPoints)throw new Error('六大能力必須剛好分配 '+requiredPoints+' 點，目前已分配 '+total+' 點，還差 '+(requiredPoints-total)+' 點');
+ return stats;
+}
+function updatePointCounter(){
+ const origin=currentSetupOrigin(),limit=pointsForOrigin(origin);
+ if(lastPointPool!==null&&lastPointPool!==limit){
+  const base=limit/6;
+  attributeNames.forEach(k=>{const el=$('attr_'+k);if(el)el.value=String(base)});
+ }
+ lastPointPool=limit;
+ let total=0,valid=true;
+ attributeNames.forEach(k=>{
+  const el=$('attr_'+k);if(!el)return;
+  const value=el.value.trim()===''?0:Number(el.value);
+  if(!Number.isInteger(value)||value<0||value>limit)valid=false;
+  else total+=value;
+  el.max=String(limit);
+ });
+ const left=limit-total;
+ $('pointsLeft').textContent='已分配：'+total+'／'+limit+'　｜　剩餘點數：'+left;
+ $('pointsLeft').style.color=valid&&left===0?'#a8d8bd':'#f0d39a';
+ $('attributePointsHint').textContent='目前出身 '+origin+'，共有 '+limit+' 點；六項能力必須使用整數，合計剛好 '+limit+' 點。';
+ updateRandomOriginHint();
+}
+function setupAttributes(){
+ const limit=pointsForOrigin(currentSetupOrigin()),base=limit/6;
+ $('attributeInputs').innerHTML=attributeNames.map(k=>'<div class="attribute-control"><label for="attr_'+k+'">'+k+'</label><input id="attr_'+k+'" type="number" inputmode="numeric" min="0" max="'+limit+'" step="1" value="'+base+'"></div>').join('');
+ attributeNames.forEach(k=>$('attr_'+k).addEventListener('input',updatePointCounter));
+ lastPointPool=limit;
+ updatePointCounter();
+}
 setupAttributes();
-$('origin').addEventListener('change',()=>{if($('origin').value==='隨機')randomOriginPreview=randomOrigin();updateSectChoice();updatePointCounter()});
+$('origin').addEventListener('change',()=>{
+ if($('origin').value==='隨機')randomOriginPreview=randomOrigin();
+ updateSectChoice();
+ updatePointCounter();
+});
 function begin(){let selectedOrigin=$('origin').value,randomStart=selectedOrigin==='隨機',o=randomStart?randomOriginPreview:selectedOrigin;let chosen=o==='門派'&&!randomStart?$('sectPicker').value:'';let stats;try{stats=readAllocatedStats(pointsForOrigin(o))}catch(e){alert(e.message);return}p=createPlayer($('name').value.trim(),o,chosen,$('gender').value,stats);$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('talentPreview').textContent='抽取完成（'+p.talentTier+'）：'+p.talentDetails.map(t=>t.name+'【'+t.rarity+'】').join('、');log('三歲出生，性別：'+p.gender+'，出身：'+o+'，天賦：'+p.talents.join('、')+(p.family?'（'+p.family+'）':'')+(p.sect?'（'+p.sect+'）':''));draw();scene('intro')
 function readSave(){try{let d=localStorage.getItem(KEY);if(!d){alert('沒有存檔');return}p=JSON.parse(d);p.talents=p.talents||[];p.talentDetails=p.talentDetails||p.talents.map(n=>talentCatalog.find(t=>t.name===n)).filter(Boolean);ensureVitals();p.weapons=p.weapons||[];p.goal=p.goal||null;p.mentor=p.mentor||null;p.rival=p.rival||null;p.jianghuNews=p.jianghuNews||['江湖各地仍有新的傳聞流傳。'];p.magicCult=p.magicCult||{stage:0,father:{name:'天魔教主',alive:true,affection:50,trust:50,recognition:0},faction:'未定',choices:[]};if(!Number.isFinite(p.elapsedDays)){p.elapsedDays=Math.max(0,(Math.max(3,p.age||3)-3)*360+((p.month||1)-1)*30+(p.day||1)-1)}syncCalendar();$('setup').classList.add('hidden');$('game').classList.remove('hidden');draw();if(p.scene==='worldHub')worldHub();else if(p.scene==='magicCult')showMagicCult();else if(p.scene==='storyArc'&&p.activeStory){let s=storyLibrary.find(x=>x.title===p.activeStory.title);if(s)renderStoryArc(s);else worldHub()}else scene(p.scene||'intro')}catch(e){alert('存檔讀取失敗')}}
 function ensureVitals(){if(!p)return;if(!Number.isFinite(p.blood))p.blood=Number.isFinite(p.life)?p.life:100;if(!Number.isFinite(p.bloodMax))p.bloodMax=100;if(!Number.isFinite(p.qiBlood))p.qiBlood=Number.isFinite(p.inner)?p.inner:100;if(!Number.isFinite(p.qiBloodMax))p.qiBloodMax=100;if(!Number.isFinite(p.staminaMax))p.staminaMax=20;p.staminaMax=20;if(!Number.isFinite(p.stamina))p.stamina=20;p.bloodMax=Math.max(1,p.bloodMax);p.qiBloodMax=Math.max(1,p.qiBloodMax);p.blood=Math.max(0,Math.min(p.bloodMax,p.blood));p.qiBlood=Math.max(0,Math.min(p.qiBloodMax,p.qiBlood));p.stamina=Math.max(0,Math.min(p.staminaMax,p.stamina));p.inner=p.qiBlood;p.life=p.blood}
