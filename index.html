@@ -241,7 +241,6 @@ function updateSectChoice(){
  const hint=$('sectAutoHint');
  if(hint)hint.textContent=isSect?'請選擇門派；所有門派皆可選，魔教僅能透過隨機出身取得。':$('origin').value==='隱藏門派'?'將隨機抽取T0／T1隱藏門派，魔教也可能抽中。':'隨機出身依普通人、富家、一般門派、世家、隱藏門派與孤兒的優先順序抽取。';
 }
-$('origin').addEventListener('change',updateSectChoice);
 updateSectChoice();
 const attributeNames=['臂力','根骨','內息','身法','悟性','福緣'];
 function pointsForOrigin(origin){return origin==='孤兒'?120:60}
