@@ -191,7 +191,7 @@ window.renderStoryArc=function(s){
    if(a.step>=s.beats.length){
     p.completedStories=p.completedStories||[];if(!p.completedStories.includes(s.title))p.completedStories.push(s.title);
     if(s.sagaInfo){const g=progressFor(s.sagaInfo.faction);if(!g.completed.includes(s.sagaInfo.index))g.completed.push(s.sagaInfo.index);g.completed.sort((x,y)=>x-y);
-      if(s.sagaInfo.faction==='華山派'&&s.sagaInfo.index===6){const mind=g.flags.hua_mindPassed;const inner=g.flags.hua_breathPassed;const heart=g.flags.hua_truthTrial||g.flags.hua_mercyTrial||g.flags.hua_carefulTrial;if(inner&&mind&&heart&&!g.flags.hua_zixiaAwarded){addArt('紫霞神功','神級',90);g.flags.hua_zixiaAwarded=true;log('你通過紫霞三試，正式習得紫霞神功。');}}
+      if(s.sagaInfo.faction==='華山派'&&s.sagaInfo.index===6){const insight=g.flags.hua_breathPassed||g.flags.hua_mindPassed;const inner=insight;const mind=insight;const heart=g.flags.hua_truthTrial||g.flags.hua_mercyTrial||g.flags.hua_carefulTrial;if(inner&&mind&&heart&&!g.flags.hua_zixiaAwarded){addArt('紫霞神功','神級',90);g.flags.hua_zixiaAwarded=true;log('你通過紫霞三試，正式習得紫霞神功。');}}
       const clue=s.sagaInfo.weaponReward?'weapon_clue_'+s.sagaInfo.weaponReward:'';if(clue&&g.flags[clue]&&s.sagaInfo.weaponReward){const w=s.sagaInfo.weaponReward;addWeapon(w);log('奇遇獲得兵器：'+w+'。');}
     }
     p.activeStory=null;p.scene='worldHub';save(true);
