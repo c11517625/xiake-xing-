@@ -212,7 +212,9 @@ window.renderStoryArc=function(s){
    const e=c[2]||{};
    if(e.flag){p.flags=p.flags||{};p.flags[e.flag]=true;if(s.sagaInfo){const g=progressFor(s.sagaInfo.faction);g.flags[e.flag]=true}}
    if(e.stat)change(e.stat,e.n||1);if(e.item)addItem(e.item);if(e.art)addArt(e.art,e.grade||'二流',e.value||30);if(e.weapon)addWeapon(e.weapon);if(e.time)advanceTime(e.time);if(e.life)changeBlood(e.life);
-   log(s.title+'：'+c[0]+'。'+c[1]);a.step++;save(true);draw();
+   log(s.title+'：'+c[0]+'。'+c[1]);
+   if(e.duel){p.pendingLifeEvent=c[1];const own=window.XIAXING_COMBAT.calculatePlayer(p).total;p.rival={name:e.duel.name,power:e.duel.power||Math.max(800,Math.round(own*(.85+Math.random()*.3))),relation:'江湖仇敵',wins:0,losses:0};save(true);startRivalCombat();return}
+   a.step++;save(true);draw();
    if(a.step>=s.beats.length){
     p.completedStories=p.completedStories||[];if(!p.completedStories.includes(s.title))p.completedStories.push(s.title);
     if(s.sagaInfo){const g=progressFor(s.sagaInfo.faction);if(!g.completed.includes(s.sagaInfo.index))g.completed.push(s.sagaInfo.index);g.completed.sort((x,y)=>x-y);
@@ -228,12 +230,9 @@ window.renderStoryArc=function(s){
       const continued={...nextNode,beats:[{...nextBeat,text:continuation+nextBeat.text},...nextNode.beats.slice(1)]};
       p.activeStory={title:continued.title,step:0,sagaInfo:continued.sagaInfo};
       save(true);renderStoryArc(continued);
-    }else if(s.sagaInfo){
-      $('chapter').textContent=s.title;$('kind').textContent='本門篇章暫告一段落';
-      $('story').textContent=c[1]+'\n\n這段門派人生暫時走到一個階段。此前的選擇與人物關係會保留；你可以繼續自由江湖，或稍後再回到門派。';
-      $('choices').innerHTML='<button class="primary" onclick="worldHub()">繼續江湖人生</button>';tab('story');
     }else{
-      p.activeStory=null;p.scene='worldHub';save(true);worldHub();
+      p.activeStory=null;p.scene='storyArc';save(true);
+      window.XIAXING_SAGA_ENGINE.nextLifeEvent(c[1]);
     }
    }else renderStoryArc(s);
   };$('choices').appendChild(b);
@@ -282,7 +281,19 @@ function adventure(){
  if(!storyLibrary.some(x=>x.title===obj.title))storyLibrary.push(obj);
  window.startStory(obj);
 }
-window.XIAXING_SAGA_ENGINE={startNextEra:function(){const key=currentKey(),g=progressFor(key);g.era=(g.era||1)+1;g.completed=[];g.flags={};openMainSaga()},adventure};
+function nextLifeEvent(previous){
+ const pool=[
+  {title:'茶棚風波',text:'你在路旁茶棚歇腳，兩名江湖客正在談論一樁舊案。你剛坐下，其中一人便認出你的門派來歷。',choices:[['坐下聽他們說完','你得知附近有人正招募同伴追查失蹤商隊。',{flag:'life_heardCaravan',item:'失蹤商隊傳聞'}],['出言詢問詳情','其中一人認為你多管閒事，當場拔刀。',{duel:{name:'刀客杜七'}}],['不理會，繼續趕路','你避開爭端，卻在路邊拾到一封密信。',{item:'無主密信'}]]},
+  {title:'同門反叛',text:'你收到急信：曾與你並肩的同門竟私下投靠敵對勢力，還帶走門中一件重要信物。有人勸你立刻追捕，也有人說他或許另有苦衷。',choices:[['立刻追上去問個明白','你在山道截住叛離者，他不肯束手就擒。',{duel:{name:'叛門弟子'}}],['先查清他投靠的原因','你找到一名知情人，得知他是為了替家人解圍。',{flag:'life_betrayalTruth',item:'叛門內情'}],['向師門稟報','師長命你暗中追查，不可打草驚蛇。',{flag:'life_betrayalReport'}]]},
+  {title:'夜路伏擊',text:'入夜後，你行經山道，前方忽然落下一道鐵索。三名蒙面人從林中現身，為首者直呼你的名字，顯然早已埋伏多時。',choices:[['拔劍迎戰','你不再退讓，與蒙面首領正面交手。',{duel:{name:'蒙面首領'}}],['喝問幕後主使','對方露出破綻，你逼問出一個陌生名字。',{item:'仇家名帖',flag:'life_enemyName'}],['借地勢脫身','你避開包圍，記住了其中一人的身形。',{stat:'身法',n:2,flag:'life_escapeAmbush'}]]},
+  {title:'路遇奇人',text:'你在渡口遇見一名衣衫破舊的老人。他看了你一眼，便指出你近來出手時有一處破綻，並問你願不願意用一場切磋換取指點。',choices:[['接受切磋','老人出手如電，真正的考驗現在才開始。',{duel:{name:'渡口奇人'}}],['請他先說明破綻','老人點出你武學中的不足，讓你自行琢磨。',{stat:'悟性',n:3,item:'奇人指點'}],['婉拒，請教江湖近況','老人告訴你某門派正在招募外援。',{item:'門派招募消息'}]]},
+  {title:'舊友求援',text:'一名舊識深夜來訪，身上帶傷。他說自己被一群人追殺，只求你陪他走一段路。遠處很快傳來馬蹄聲。',choices:[['留下來替他擋住追兵','追兵首領認出你，拔刀迎上。',{duel:{name:'追兵首領'}}],['先帶他躲入附近村落','你救下舊友，也得知追殺背後牽涉一樁門派交易。',{flag:'life_savedFriend',item:'舊友的信任'}],['問清楚事情始末再決定','舊友坦承自己曾背叛同伴，如今遭到報復。',{flag:'life_friendBetrayal'}]]}
+ ];
+ const ev=pool[Math.floor(Math.random()*pool.length)];
+ const obj={cat:'江湖人生',title:ev.title,beats:[{text:(previous?'【前事】'+previous+'\n\n':'')+ev.text,choices:ev.choices}]};
+ p.activeStory={title:obj.title,step:0};p.scene='storyArc';save(true);renderStoryArc(obj);
+}
+window.XIAXING_SAGA_ENGINE={nextLifeEvent,startNextEra:function(){const key=currentKey(),g=progressFor(key);g.era=(g.era||1)+1;g.completed=[];g.flags={};openMainSaga()},adventure};
 const oldHub=window.worldHub;
 window.worldHub=function(){oldHub()};
 })();
