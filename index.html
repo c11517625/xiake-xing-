@@ -661,7 +661,7 @@ const familyLifeProfiles={
 };
 function getLifeProfile(){
  const key=p.family||p.sect;if(!key)return null;
- const a=(p.family?(familyLifeProfiles[key]||familyLifeProfiles[p.sect]):sectLifeProfiles[key]);
+ const alias=({'段氏世家':'段氏','唐門世家':'唐門'})[key]||key;const a=(p.family?(familyLifeProfiles[alias]||familyLifeProfiles[p.sect]):sectLifeProfiles[key]);
  return a?{place:a[0],rule:a[1],daily:a[2],train:a[3],social:a[4],duty:a[5],arts:a[6]}:{place:key,rule:'你有自己的師承、門規與內部立場，必須在修行、責任與人際之間找到位置。',daily:'依門中規矩完成晨課、修練與值守。',train:'在演武場修習本門武學，接受師長指點。',social:'與同門交流，了解師長與各脈的立場。',duty:'接受門中差遣，下山處理一件與本門相關的事。',arts:'本門內功、兵器武學與傳承'};
 }
 function openSectLife(){
