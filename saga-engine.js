@@ -185,15 +185,10 @@ window.openMainSaga=function(){
  const key=currentKey(),f=factionData(key);
  if(!f){$('chapter').textContent='門派長篇主線';$('kind').textContent='尚未選擇門派';$('story').textContent='目前角色沒有門派或世家身分。你仍可透過江湖奇遇、人物故事與自由探索展開人生。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>';tab('story');return}
  const g=progressFor(key),n=g.completed.length;
- if(n>=50){g.era=Math.max(2,g.era||2);$('chapter').textContent=f.name+'・新時代篇章';$('kind').textContent='長篇延續';$('story').textContent='你已走過'+f.name+'目前的門派主線。這並不是人生結局。新的掌門、更迭的人物、舊日選擇留下的恩怨，都將成為下一時代的起點。你可以繼續自由闖蕩，也可以開啟新時代的延伸故事。';$('choices').innerHTML='<button class="primary" onclick="window.XIAXING_SAGA_ENGINE.startNextEra()">開啟新時代延伸篇章</button><button onclick="worldHub()">返回江湖</button>';tab('story');return}
- const m=key==='華山派'&&n<8?{arc:n,local:0}:chapterMeta(n),node=ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n);
- $('chapter').textContent=node.title;
- $('kind').textContent='門派長篇主線・'+(key==='華山派'&&n<8?node.sagaInfo.arcTitle:f.arcs[m.arc]);
- $('story').textContent='【本門長篇故事】\n'+f.theme+'\n\n'+(g.flags['saga_open_'+(n-1)]?'先前留下的未解之謎仍在發酵。':'你此前的決定已經在門內留下痕跡。')+'\n\n人物會記得你的選擇，未解線索也會在後續事件中再次出現。';
- $('choices').innerHTML='';
- const b=document.createElement('button');b.className='primary';b.textContent='繼續故事｜'+node.title;b.onclick=()=>startStory(node);$('choices').appendChild(b);
- const side=document.createElement('button');side.textContent='查看本門其他奇遇';side.onclick=()=>window.XIAXING_SAGA_ENGINE.adventure();$('choices').appendChild(side);
- const back=document.createElement('button');back.textContent='返回自由江湖';back.onclick=worldHub;$('choices').appendChild(back);tab('story');
+ if(n>=50){g.era=Math.max(2,g.era||2);$('chapter').textContent=f.name+'・新時代篇章';$('kind').textContent='長篇延續';$('story').textContent='你已走過'+f.name+'目前的門派主線。新的掌門、更迭的人物、舊日選擇留下的恩怨，都將成為下一時代的起點。';$('choices').innerHTML='<button class="primary" onclick="window.XIAXING_SAGA_ENGINE.startNextEra()">開啟新時代延伸篇章</button><button onclick="worldHub()">返回自由江湖</button>';tab('story');return}
+ const node=ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n);
+ if(!node){$('chapter').textContent=f.name+'・故事待續';$('kind').textContent='主線資料';$('story').textContent='這段門派人生的下一篇章尚未建立。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>';tab('story');return}
+ window.startStory(node);
 };
 window.discoverSectStory=function(){
  const key=currentKey();
@@ -224,11 +219,22 @@ window.renderStoryArc=function(s){
       if(s.sagaInfo.faction==='華山派'&&s.sagaInfo.index===6){const insight=g.flags.hua_breathPassed||g.flags.hua_mindPassed;const inner=insight;const mind=insight;const heart=g.flags.hua_truthTrial||g.flags.hua_mercyTrial||g.flags.hua_carefulTrial;if(inner&&mind&&heart&&!g.flags.hua_zixiaAwarded){addArt('紫霞神功','神級',90);g.flags.hua_zixiaAwarded=true;log('你通過紫霞三試，正式習得紫霞神功。');}}
       const clue=s.sagaInfo.weaponReward?'weapon_clue_'+s.sagaInfo.weaponReward:'';if(clue&&g.flags[clue]&&s.sagaInfo.weaponReward){const w=s.sagaInfo.weaponReward;addWeapon(w);log('奇遇獲得兵器：'+w+'。');}
     }
-    p.activeStory=null;p.scene='worldHub';save(true);
-    $('chapter').textContent=s.title;$('kind').textContent='故事紀錄';
-    $('story').textContent=c[1]+'\n\n眼前的風波暫時告一段落，但留下的線索、人情與未解恩怨仍會影響往後的江湖。';
-    $('choices').innerHTML='<button class="primary" id="sagaNext">繼續門派長篇</button><button id="sagaHub">返回自由江湖</button>';
-    $('sagaNext').onclick=()=>window.openMainSaga();$('sagaHub').onclick=()=>worldHub();
+    p.activeStory=null;p.scene='storyArc';save(true);
+    const nextIndex=s.sagaInfo?progressFor(s.sagaInfo.faction).completed.length:null;
+    const nextNode=s.sagaInfo?ALL.find(x=>x.sagaInfo.faction===s.sagaInfo.faction&&x.sagaInfo.index===nextIndex):null;
+    if(nextNode){
+      const nextBeat=nextNode.beats[0];
+      const continuation='【承接前事】\n\n'+c[1]+'\n\n數日後，門中生活與先前的選擇仍在繼續。新的事件找上門來——\n\n';
+      const continued={...nextNode,beats:[{...nextBeat,text:continuation+nextBeat.text},...nextNode.beats.slice(1)]};
+      p.activeStory={title:continued.title,step:0,sagaInfo:continued.sagaInfo};
+      save(true);renderStoryArc(continued);
+    }else if(s.sagaInfo){
+      $('chapter').textContent=s.title;$('kind').textContent='本門篇章暫告一段落';
+      $('story').textContent=c[1]+'\n\n這段門派人生暫時走到一個階段。此前的選擇與人物關係會保留；你可以繼續自由江湖，或稍後再回到門派。';
+      $('choices').innerHTML='<button class="primary" onclick="worldHub()">繼續江湖人生</button>';tab('story');
+    }else{
+      p.activeStory=null;p.scene='worldHub';save(true);worldHub();
+    }
    }else renderStoryArc(s);
   };$('choices').appendChild(b);
  });tab('story');
