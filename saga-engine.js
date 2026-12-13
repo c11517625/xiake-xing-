@@ -185,7 +185,7 @@ window.openMainSaga=function(){
  const key=currentKey(),f=factionData(key);
  if(!f){$('chapter').textContent='門派長篇主線';$('kind').textContent='尚未選擇門派';$('story').textContent='目前角色沒有門派或世家身分。你仍可透過江湖奇遇、人物故事與自由探索展開人生。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>';tab('story');return}
  const g=progressFor(key),n=g.completed.length;
- if(n>=50){g.era=Math.max(2,g.era||2);$('chapter').textContent=f.name+'・新時代篇章';$('kind').textContent='長篇延續';$('story').textContent='你已走過'+f.name+'目前的門派主線。新的掌門、更迭的人物、舊日選擇留下的恩怨，都將成為下一時代的起點。';$('choices').innerHTML='<button class="primary" onclick="window.XIAXING_SAGA_ENGINE.startNextEra()">開啟新時代延伸篇章</button><button onclick="worldHub()">返回自由江湖</button>';tab('story');return}
+ if(n>=50){g.era=(g.era||1)+1;g.completed=[];window.XIAXING_SAGA_ENGINE.nextLifeEvent('你在'+f.name+'已經歷多番風波。門派人事更迭，江湖局勢再變，新的因果又找上門來。');return}
  const node=ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n);
  if(!node){$('chapter').textContent=f.name+'・故事待續';$('kind').textContent='主線資料';$('story').textContent='這段門派人生的下一篇章尚未建立。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>';tab('story');return}
  window.startStory(node);
@@ -197,8 +197,7 @@ window.discoverSectStory=function(){
  if(!f){$('chapter').textContent='門派故事';$('kind').textContent='自由出身';$('story').textContent='你目前沒有門派或世家身分，可以透過奇遇與江湖人物故事展開自己的道路。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>';tab('story');return}
  window.openMainSaga();
 };
-const oldStart=window.startStory;
-window.startStory=function(s){if(s&&s.sagaInfo){p.activeStory={title:s.title,step:0,sagaInfo:s.sagaInfo};p.scene='storyArc';renderStoryArc(s)}else oldStart(s)};
+window.startStory=function(s){if(!s||!s.beats)return;p.activeStory={title:s.title,step:0,...(s.sagaInfo?{sagaInfo:s.sagaInfo}:{})};p.scene='storyArc';window.renderStoryArc(s)};
 window.renderStoryArc=function(s){
  const a=p.activeStory;if(!a||!s)return;
  const beat=s.beats[a.step];if(!beat){worldHub();return}
