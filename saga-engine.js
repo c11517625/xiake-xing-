@@ -183,7 +183,7 @@ DATA.forEach(f=>{for(let n=0;n<50;n++){const s=makeNode(f,n);ALL.push(s);if(type
 window.XIAXING_SAGA_STORIES=ALL;
 window.openMainSaga=function(){
  const key=currentKey(),f=factionData(key);
- if(!f){$('chapter').textContent='門派長篇主線';$('kind').textContent='尚未選擇門派';$('story').textContent='目前角色沒有門派或世家身分。你仍可透過江湖奇遇、人物故事與自由探索展開人生。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>';tab('story');return}
+ if(!f){nextLifeEvent('你沒有依附任何門派或世家，決定以自己的方式闖蕩江湖。');return}
  const g=progressFor(key),n=g.completed.length;
  if(n>=50){g.era=(g.era||1)+1;g.completed=[];window.XIAXING_SAGA_ENGINE.nextLifeEvent('你在'+f.name+'已經歷多番風波。門派人事更迭，江湖局勢再變，新的因果又找上門來。');return}
  const node=ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n);
@@ -194,10 +194,10 @@ window.discoverSectStory=function(){
  const key=currentKey();
  if(key==='魔教'){showMagicCult();return}
  const f=factionData(key);
- if(!f){$('chapter').textContent='門派故事';$('kind').textContent='自由出身';$('story').textContent='你目前沒有門派或世家身分，可以透過奇遇與江湖人物故事展開自己的道路。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>';tab('story');return}
+ if(!f){nextLifeEvent('你決定不依附門派或世家，獨自闖蕩江湖。');return}
  window.openMainSaga();
 };
-window.startStory=function(s){if(!s||!s.beats)return;p.activeStory={title:s.title,step:0,...(s.sagaInfo?{sagaInfo:s.sagaInfo}:{})};p.scene='storyArc';window.renderStoryArc(s)};
+window.startStory=function(s){if(!s||!s.beats)return;p.activeStory={title:s.title,step:0,...(s.sagaInfo?{sagaInfo:s.sagaInfo}:{})};p.activeStoryData=s;p.scene='storyArc';save(true);window.renderStoryArc(s)};
 window.renderStoryArc=function(s){
  const a=p.activeStory;if(!a||!s)return;
  const beat=s.beats[a.step];if(!beat){worldHub();return}
@@ -220,7 +220,7 @@ window.renderStoryArc=function(s){
       if(s.sagaInfo.faction==='華山派'&&s.sagaInfo.index===6){const insight=g.flags.hua_breathPassed||g.flags.hua_mindPassed;const inner=insight;const mind=insight;const heart=g.flags.hua_truthTrial||g.flags.hua_mercyTrial||g.flags.hua_carefulTrial;if(inner&&mind&&heart&&!g.flags.hua_zixiaAwarded){addArt('紫霞神功','神級',90);g.flags.hua_zixiaAwarded=true;log('你通過紫霞三試，正式習得紫霞神功。');}}
       const clue=s.sagaInfo.weaponReward?'weapon_clue_'+s.sagaInfo.weaponReward:'';if(clue&&g.flags[clue]&&s.sagaInfo.weaponReward){const w=s.sagaInfo.weaponReward;addWeapon(w);log('奇遇獲得兵器：'+w+'。');}
     }
-    p.activeStory=null;p.scene='storyArc';save(true);
+    p.activeStory=null;p.activeStoryData=null;p.scene='storyArc';save(true);
     const nextIndex=s.sagaInfo?progressFor(s.sagaInfo.faction).completed.length:null;
     const nextNode=s.sagaInfo?ALL.find(x=>x.sagaInfo.faction===s.sagaInfo.faction&&x.sagaInfo.index===nextIndex):null;
     if(nextNode){
@@ -290,7 +290,7 @@ function nextLifeEvent(previous){
  ];
  const ev=pool[Math.floor(Math.random()*pool.length)];
  const obj={cat:'江湖人生',title:ev.title,beats:[{text:(previous?'【前事】'+previous+'\n\n':'')+ev.text,choices:ev.choices}]};
- p.activeStory={title:obj.title,step:0};p.scene='storyArc';save(true);renderStoryArc(obj);
+ p.activeStory={title:obj.title,step:0};p.activeStoryData=obj;p.scene='storyArc';save(true);renderStoryArc(obj);
 }
 window.XIAXING_SAGA_ENGINE={nextLifeEvent,startNextEra:function(){const key=currentKey(),g=progressFor(key);g.era=(g.era||1)+1;g.completed=[];g.flags={};openMainSaga()},adventure};
 const oldHub=window.worldHub;
