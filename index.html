@@ -97,7 +97,7 @@ nav button:first-child{border-color:#9b8053}
 <label>角色姓名</label><input id="name" maxlength="12" placeholder="不填則隨機生成姓名">
 <section class="item" id="talentPanel"><b>先天天賦</b><p class="muted">新人生開始時，系統會依出身、門派階級抽取 5 個不重複天賦，抽完一次公布。</p><div id="talentPreview" class="muted">尚未抽取；孤兒固定擁有「極強根骨」。</div></section>
 <label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option value="普通人">普通人</option><option>富家</option><option>門派</option><option>世家</option><option>孤兒</option></select><div id="sectPickerWrap" class="hidden"><label for="sectPicker">選擇門派</label><select id="sectPicker"></select><p class="muted">所有門派皆可選擇，包含魔教與原先的隱藏門派。</p></div><p class="muted" id="originHint">隨機出身預覽會先決定結果，方便分配正確點數。</p>
-<p class="muted" id="sectAutoHint">門派與世家將由系統依出身自動安排，不提供手動挑選；魔教仍僅能透過隨機出身取得。</p>
+<p class="muted" id="sectAutoHint">門派出身可直接選擇所有門派，包含魔教及原先的隱藏門派；世家出身由系統安排。</p>
 <section class="item" id="attributeSetup"><b>六大能力分配</b><p class="muted" id="attributePointsHint">共有 60 點，請自行分配，六項合計必須剛好 60 點。</p><div id="attributeInputs" class="stats"></div><p id="pointsLeft" class="muted">已分配：60／60　｜　剩餘點數：0</p></section>
 <p class="muted setup-note">從三歲開始你的人生。可自行選擇普通人、富家、門派、世家或孤兒出身；所有門派皆可直接選擇。</p>
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
