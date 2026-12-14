@@ -597,7 +597,11 @@ function finishRivalCombat(won){
  if(!p.battle)return;
  if(won){p.rival.losses=(p.rival.losses||0)+1;p.rival.power=Math.max(100,p.rival.power-15);change('悟性',2);addNews('你在回合切磋中勝過宿敵'+p.rival.name+'。')}
  else{p.rival.wins=(p.rival.wins||0)+1;p.rival.power+=25;change('根骨',1);changeBlood(-Math.round(p.bloodMax*.12));addNews('宿敵'+p.rival.name+'在切磋中勝過你，你帶傷退下。')}
- const name=p.rival.name;p.battle=null;advanceTime(1);log('與'+name+'交手，'+(won?'獲勝':'落敗')+'。');if(p.pendingLifeEvent){const previous=p.pendingLifeEvent;p.pendingLifeEvent=null;save(true);draw();window.XIAXING_SAGA_ENGINE.nextLifeEvent(previous);return}p.scene='worldHub';save(true);draw();worldHub();
+ const name=p.rival.name;
+ const memory=p.storyMemory||(p.storyMemory={turn:0,choices:[],npcs:{},factions:{},knownEvents:[],lastEvent:''});
+ memory.npcs=memory.npcs||{};const remembered=memory.npcs[name]||(memory.npcs[name]={name,trust:0,hostility:0,met:0,alive:true,history:[]});
+ remembered.met=(remembered.met||0)+1;remembered.history=remembered.history||[];remembered.history.push(won?'戰勝對方':'敗給對方');remembered.lastDuel=won?'win':'loss';remembered.hostility=(remembered.hostility||0)+(won?0:1);remembered.trust=(remembered.trust||0)+(won?1:0);
+ p.battle=null;advanceTime(1);log('與'+name+'交手，'+(won?'獲勝':'落敗')+'。');if(p.pendingLifeEvent){const previous=p.pendingLifeEvent;p.pendingLifeEvent=null;save(true);draw();window.XIAXING_SAGA_ENGINE.nextLifeEvent(previous);return}p.scene='worldHub';save(true);draw();worldHub();
 }
 const mainChapterTitles=['初入江湖','門派歲月','初闖江湖','暗流湧動','風起雲湧','命運交鋒','名動天下','一代傳奇'];
 function ensureSaga(){p.saga=p.saga||{era:1,chapter:0,storiesInChapter:0,completed:[]};return p.saga}
