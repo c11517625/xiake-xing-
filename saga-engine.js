@@ -217,7 +217,13 @@ window.renderStoryArc=function(s){
   b.onclick=()=>{
    if(typeof consumeStaminaChoice==='function'&&!consumeStaminaChoice())return;
    const e=c[2]||{};
+   const memory=p.storyMemory||(p.storyMemory={turn:0,choices:[],npcs:{},factions:{},knownEvents:[],lastEvent:''});
+   memory.turn=(memory.turn||0)+1;memory.choices=memory.choices||[];memory.npcs=memory.npcs||{};memory.factions=memory.factions||{};
+   memory.choices.push({story:s.title,choice:c[0],result:c[1],turn:memory.turn,year:p.year||1});if(memory.choices.length>120)memory.choices.shift();
    if(e.flag){p.flags=p.flags||{};p.flags[e.flag]=true;if(s.sagaInfo){const g=progressFor(s.sagaInfo.faction);g.flags[e.flag]=true}}
+   if(e.npc){const n=memory.npcs[e.npc]||(memory.npcs[e.npc]={name:e.npc,trust:0,hostility:0,met:0,alive:true,history:[]});n.met=(n.met||0)+1;n.trust+=Number(e.trust||0);n.hostility+=Number(e.hostility||0);n.history.push(c[0]);if(e.npcStatus)n.status=e.npcStatus;}
+   if(e.faction){const q=memory.factions[e.faction]||(memory.factions[e.faction]={reputation:0,history:[]});q.reputation+=Number(e.reputation||0);q.history.push(c[0]);}
+   if(e.memory){memory[e.memory]=true;}
    if(e.stat)change(e.stat,e.n||1);if(e.item)addItem(e.item);if(e.art)addArt(e.art,e.grade||'二流',e.value||30);if(e.weapon)addWeapon(e.weapon);if(e.time)advanceTime(e.time);if(e.life)changeBlood(e.life);
    log(s.title+'：'+c[0]+'。'+c[1]);
    if(e.duel){p.pendingLifeEvent=c[1];const own=window.XIAXING_COMBAT.calculatePlayer(p).total;p.rival={name:e.duel.name,power:e.duel.power||Math.max(800,Math.round(own*(.85+Math.random()*.3))),relation:'江湖仇敵',wins:0,losses:0};save(true);startRivalCombat();return}
@@ -289,14 +295,51 @@ function adventure(){
  window.startStory(obj);
 }
 function nextLifeEvent(previous){
- const pool=[
-  {title:'茶棚風波',text:'你在路旁茶棚歇腳，兩名江湖客正在談論一樁舊案。你剛坐下，其中一人便認出你的門派來歷。',choices:[['坐下聽他們說完','你得知附近有人正招募同伴追查失蹤商隊。',{flag:'life_heardCaravan',item:'失蹤商隊傳聞'}],['出言詢問詳情','其中一人認為你多管閒事，當場拔刀。',{duel:{name:'刀客杜七'}}],['不理會，繼續趕路','你避開爭端，卻在路邊拾到一封密信。',{item:'無主密信'}]]},
-  {title:'同門反叛',text:'你收到急信：曾與你並肩的同門竟私下投靠敵對勢力，還帶走門中一件重要信物。有人勸你立刻追捕，也有人說他或許另有苦衷。',choices:[['立刻追上去問個明白','你在山道截住叛離者，他不肯束手就擒。',{duel:{name:'叛門弟子'}}],['先查清他投靠的原因','你找到一名知情人，得知他是為了替家人解圍。',{flag:'life_betrayalTruth',item:'叛門內情'}],['向師門稟報','師長命你暗中追查，不可打草驚蛇。',{flag:'life_betrayalReport'}]]},
-  {title:'夜路伏擊',text:'入夜後，你行經山道，前方忽然落下一道鐵索。三名蒙面人從林中現身，為首者直呼你的名字，顯然早已埋伏多時。',choices:[['拔劍迎戰','你不再退讓，與蒙面首領正面交手。',{duel:{name:'蒙面首領'}}],['喝問幕後主使','對方露出破綻，你逼問出一個陌生名字。',{item:'仇家名帖',flag:'life_enemyName'}],['借地勢脫身','你避開包圍，記住了其中一人的身形。',{stat:'身法',n:2,flag:'life_escapeAmbush'}]]},
-  {title:'路遇奇人',text:'你在渡口遇見一名衣衫破舊的老人。他看了你一眼，便指出你近來出手時有一處破綻，並問你願不願意用一場切磋換取指點。',choices:[['接受切磋','老人出手如電，真正的考驗現在才開始。',{duel:{name:'渡口奇人'}}],['請他先說明破綻','老人點出你武學中的不足，讓你自行琢磨。',{stat:'悟性',n:3,item:'奇人指點'}],['婉拒，請教江湖近況','老人告訴你某門派正在招募外援。',{item:'門派招募消息'}]]},
-  {title:'舊友求援',text:'一名舊識深夜來訪，身上帶傷。他說自己被一群人追殺，只求你陪他走一段路。遠處很快傳來馬蹄聲。',choices:[['留下來替他擋住追兵','追兵首領認出你，拔刀迎上。',{duel:{name:'追兵首領'}}],['先帶他躲入附近村落','你救下舊友，也得知追殺背後牽涉一樁門派交易。',{flag:'life_savedFriend',item:'舊友的信任'}],['問清楚事情始末再決定','舊友坦承自己曾背叛同伴，如今遭到報復。',{flag:'life_friendBetrayal'}]]}
+ const m=p.storyMemory||(p.storyMemory={turn:0,choices:[],npcs:{},factions:{},knownEvents:[],lastEvent:''});
+ m.knownEvents=m.knownEvents||[];m.npcs=m.npcs||{};m.factions=m.factions||{};
+ const npc=(name)=>m.npcs[name]||(m.npcs[name]={name,trust:0,hostility:0,met:0,alive:true,history:[]});
+ const has=(key)=>!!(p.flags&&p.flags[key]);
+ const events=[
+  {id:'traitor_return',when:()=>has('life_betrayalTruth')||has('life_betrayalReport'),title:'叛徒的第二封信',text:'你曾經追查的叛門事件並未真正結束。如今一封新信送到手中，信中提到當初離開門派的人正被另一股勢力追殺。你當年的處置，決定了對方是否願意相信你。',choices:[
+   ['設法救他一命','你決定先救人，再查清幕後勢力。',{flag:'life_traitorRescue',npc:'叛門弟子',trust:2,item:'叛徒求援信'}],
+   ['趁機逼他交代內情','你不再輕信對方，要求他交出完整證據。',{flag:'life_traitorInterrogate',npc:'叛門弟子',hostility:1,item:'叛門證據'}],
+   ['將信交回師門','你把選擇交由門派裁決，但也可能失去對方信任。',{flag:'life_traitorReported',npc:'叛門弟子',hostility:2,faction:p.sect||'江湖',reputation:1}]
+  ]},
+  {id:'friend_revenge',when:()=>has('life_savedFriend')||has('life_friendBetrayal'),title:'舊友的追兵',text:'你曾經救下的舊友，或曾向你坦承背叛的故人，再次出現在你的路上。這一次，追兵不只要抓他，也指名要你交代當年的選擇。',choices:[
+   ['與舊友並肩迎敵','你願意再次承擔風險。',{duel:{name:'追殺舊友的刀客'},npc:'舊友',trust:2,flag:'life_friendStoodTogether'}],
+   ['要求舊友先說出真相','你不願再被蒙在鼓裡。',{npc:'舊友',hostility:1,item:'舊友交出的密信',flag:'life_friendTruth'}],
+   ['把舊友交給追兵','你選擇切斷這段牽連。',{npc:'舊友',hostility:3,flag:'life_friendAbandoned'}]
+  ]},
+  {id:'enemy_revenge',when:()=>has('life_enemyName')||has('life_escapeAmbush'),title:'仇家循線而來',text:'上次伏擊留下的線索終於串在一起。你發現有人沿途打聽你的行蹤，這次對方不再躲藏，而是派出真正的高手當面邀戰。',choices:[
+   ['接受對方挑戰','你決定當面了結恩怨。',{duel:{name:'追魂使者'},flag:'life_enemyDuel'}],
+   ['設局反查幕後之人','你利用對方留下的線索反向追蹤。',{flag:'life_enemyCounter',stat:'悟性',n:2,item:'追魂令'}],
+   ['避開正面衝突','你暫時脫身，但對方仍會記住這筆帳。',{flag:'life_enemyAvoid',stat:'身法',n:2}]
+  ]},
+  {id:'betrayal_offer',when:()=>!!p.sect&&!has('life_betrayalOfferDone'),title:'有人邀你反叛',text:'一名自稱熟悉門中內情的人在夜裡攔住你。他指出門派高層隱瞞了一件事，並提出合作：只要你交出一份情報，他便能助你離開門派，甚至替你安排新的靠山。',choices:[
+   ['答應合作，暗中取得證據','你暫時接受邀約，卻保留自己的底線。',{flag:'life_betrayalOfferDone',npc:'反叛聯絡人',trust:1,faction:p.sect,reputation:-1,item:'反叛密約'}],
+   ['假意答應，反過來設局','你決定利用這次接觸找出真正主使。',{flag:'life_betrayalOfferDone',npc:'反叛聯絡人',hostility:1,stat:'悟性',n:3,item:'聯絡暗號'}],
+   ['拒絕並通知師門','你沒有交出情報，但也正式捲入門內風波。',{flag:'life_betrayalOfferDone',npc:'反叛聯絡人',hostility:2,faction:p.sect,reputation:1}]
+  ]},
+  {id:'rival_reunion',when:()=>!!(m.npcs['渡口奇人']&&m.npcs['渡口奇人'].met>0),title:'奇人再訪',text:'渡口那名奇人再次找上你。他記得上次你如何回應切磋，這回不只想試你的武功，也想知道你是否真的把他的指點放在心上。',choices:[
+   ['再次接受切磋','你與老人交手，這次他不再留手。',{duel:{name:'渡口奇人'},npc:'渡口奇人',trust:1}],
+   ['展示近期所學','老人看出你的進步，指出下一處破綻。',{npc:'渡口奇人',trust:2,stat:'悟性',n:2,item:'奇人第二次指點'}],
+   ['詢問他的真正身分','老人沉默片刻，留下了一個名字。',{npc:'渡口奇人',trust:1,item:'奇人身分線索'}]
+  ]},
+  {id:'caravan_followup',when:()=>has('life_heardCaravan'),title:'失蹤商隊的下落',text:'你先前聽過的失蹤商隊終於有了消息。倖存的車夫躲在村中，聲稱劫走貨物的並非普通山賊，而是一群穿著某門派服色的人。',choices:[
+   ['保護車夫並追查','你決定先確保證人安全。',{duel:{name:'滅口的蒙面人'},flag:'life_caravanProtected',item:'商隊帳冊'}],
+   ['帶帳冊去找當地門派','你要求對方給出解釋。',{flag:'life_caravanConfront',faction:'地方門派',reputation:-1,item:'商隊帳冊'}],
+   ['私下追蹤貨物去向','你循著車轍找到一處秘密倉庫。',{flag:'life_caravanWarehouse',stat:'身法',n:2,item:'倉庫位置圖'}]
+  ]},
+  {id:'random_rival',when:()=>true,title:'江湖攔路人',text:'你行至前方山道，一名持兵刃的江湖人攔住去路。他似乎聽過你的名字，卻不肯說明消息從何而來，只提出一個要求。',choices:[
+   ['應戰，看看對方本事','你不再退讓，雙方立刻交手。',{duel:{name:'攔路挑戰者'}}],
+   ['先問清楚來意','對方說出一樁與你近期行動有關的傳聞。',{stat:'悟性',n:1,item:'江湖傳聞'}],
+   ['繞路離開','你避免無謂爭端，繼續趕路。',{stat:'身法',n:1}]
+  ]}
  ];
- const ev=pool[Math.floor(Math.random()*pool.length)];
+ let eligible=events.filter(e=>!m.knownEvents.includes(e.id)&&e.when());
+ if(!eligible.length)eligible=events.filter(e=>e.id==='random_rival');
+ const ev=eligible[Math.floor(Math.random()*eligible.length)];
+ m.knownEvents.push(ev.id);m.lastEvent=ev.id;if(m.knownEvents.length>80)m.knownEvents=m.knownEvents.slice(-80);
  const obj={cat:'江湖人生',title:ev.title,beats:[{text:(previous?'【前事】'+previous+'\n\n':'')+ev.text,choices:ev.choices}]};
  p.activeStory={title:obj.title,step:0};p.activeStoryData=obj;p.scene='storyArc';save(true);renderStoryArc(obj);
 }
