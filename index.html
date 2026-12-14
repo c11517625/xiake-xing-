@@ -601,7 +601,7 @@ function finishRivalCombat(won){
 }
 const mainChapterTitles=['初入江湖','門派歲月','初闖江湖','暗流湧動','風起雲湧','命運交鋒','名動天下','一代傳奇'];
 function ensureSaga(){p.saga=p.saga||{era:1,chapter:0,storiesInChapter:0,completed:[]};return p.saga}
-function openMainSaga(){
+function openMainSagaLegacy(){
  const g=ensureSaga(),idx=g.chapter%8,era=Math.floor(g.chapter/8)+1;
  const chapterName=mainChapterTitles[idx];
  $('chapter').textContent='第'+g.era+'世代・主要篇章'+(idx+1)+'：'+chapterName;
@@ -614,7 +614,7 @@ function openMainSaga(){
    if(!pool.length){$('story').textContent+='\n\n目前可接入的故事資料不足，請先探索江湖共通故事。';return}
    p.sagaActive=true;startStory(pick(pool));
  };$('choices').appendChild(b);
- const x=document.createElement('button');x.textContent='查看本門專屬故事';x.onclick=()=>discoverSectStory();if(p.sect||p.family)$('choices').appendChild(x);
+ const x=document.createElement('button');x.textContent='查看本門專屬故事';x.onclick=()=>window.discoverSectStory();if(p.sect||p.family)$('choices').appendChild(x);
  const back=document.createElement('button');back.textContent='返回自由江湖';back.onclick=worldHub;$('choices').appendChild(back);
  tab('story');
 }
@@ -641,7 +641,7 @@ function worldHub(){
  $('story').textContent='江湖不會因為你停下腳步：門派正在爭權，高手四處行走，舊案逐漸浮現。你可以沿著主線改變門派命運，也可以暫時放下恩怨，探索各地支線。\n\n故事、支線與休息已分開整理；打坐休息也能隨時從畫面上方使用。';
  $('choices').innerHTML='';
  addHubGroup('故事｜主要劇情','推進角色所屬門派或世家的長篇故事。',[
-  ['繼續主要篇章',()=>openMainSaga(),true],
+  ['繼續主要篇章',()=>window.openMainSaga(),true],
   [p.sect?'進入本門專屬故事｜'+p.sect:(p.family?'進入世家專屬故事｜'+p.family:'查看江湖主線故事'),()=>discoverSectStory()]
  ]);
  addHubGroup('支線｜江湖事件','支線與奇遇獨立於主要劇情，可以自由選擇探索。',[
