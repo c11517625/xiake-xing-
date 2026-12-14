@@ -181,13 +181,21 @@ function makeNode(faction,n){
 const ALL=[];
 DATA.forEach(f=>{for(let n=0;n<50;n++){const s=makeNode(f,n);ALL.push(s);if(typeof storyLibrary!=='undefined'&&!storyLibrary.some(x=>x.title===s.title))storyLibrary.push(s)}});
 window.XIAXING_SAGA_STORIES=ALL;
+function nextMissingIndex(progress){
+ const done=new Set((Array.isArray(progress.completed)?progress.completed:[]).map(v=>Number(v)).filter(v=>Number.isInteger(v)&&v>=0&&v<50));
+ for(let i=0;i<50;i++)if(!done.has(i))return i;
+ return 50;
+}
 window.openMainSaga=function(){
  const key=currentKey(),f=factionData(key);
  if(!f){nextLifeEvent('你沒有依附任何門派或世家，決定以自己的方式闖蕩江湖。');return}
- const g=progressFor(key),n=g.completed.length;
- if(n>=50){g.era=(g.era||1)+1;g.completed=[];window.XIAXING_SAGA_ENGINE.nextLifeEvent('你在'+f.name+'已經歷多番風波。門派人事更迭，江湖局勢再變，新的因果又找上門來。');return}
+ const g=progressFor(key);
+ if(!Array.isArray(g.completed))g.completed=[];
+ if(!g.flags||typeof g.flags!=='object')g.flags={};
+ const n=nextMissingIndex(g);
+ if(n>=50){g.era=(g.era||1)+1;g.completed=[];g.flags={};window.XIAXING_SAGA_ENGINE.nextLifeEvent('你在'+f.name+'已經歷多番風波。門派人事更迭，江湖局勢再變，新的因果又找上門來。');return}
  const node=ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n);
- if(!node){$('chapter').textContent=f.name+'・故事待續';$('kind').textContent='主線資料';$('story').textContent='這段門派人生的下一篇章尚未建立。';$('choices').innerHTML='<button onclick="worldHub()">返回江湖</button>';tab('story');return}
+ if(!node){$('chapter').textContent=f.name+'・主線載入中';$('kind').textContent='主線資料';$('story').textContent='正在重新整理主線章節，請再按一次繼續。';$('choices').innerHTML='<button onclick="openMainSaga()">繼續主線</button>';tab('story');return}
  window.startStory(node);
 };
 window.discoverSectStory=function(){
@@ -221,7 +229,7 @@ window.renderStoryArc=function(s){
       const clue=s.sagaInfo.weaponReward?'weapon_clue_'+s.sagaInfo.weaponReward:'';if(clue&&g.flags[clue]&&s.sagaInfo.weaponReward){const w=s.sagaInfo.weaponReward;addWeapon(w);log('奇遇獲得兵器：'+w+'。');}
     }
     p.activeStory=null;p.activeStoryData=null;p.scene='storyArc';save(true);
-    const nextIndex=s.sagaInfo?progressFor(s.sagaInfo.faction).completed.length:null;
+    const nextIndex=s.sagaInfo?nextMissingIndex(progressFor(s.sagaInfo.faction)):null;
     const nextNode=s.sagaInfo?ALL.find(x=>x.sagaInfo.faction===s.sagaInfo.faction&&x.sagaInfo.index===nextIndex):null;
     if(nextNode){
       const nextBeat=nextNode.beats[0];
