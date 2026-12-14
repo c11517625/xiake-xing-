@@ -221,8 +221,8 @@ window.renderStoryArc=function(s){
    memory.turn=(memory.turn||0)+1;memory.choices=memory.choices||[];memory.npcs=memory.npcs||{};memory.factions=memory.factions||{};
    memory.choices.push({story:s.title,choice:c[0],result:c[1],turn:memory.turn,year:p.year||1});if(memory.choices.length>120)memory.choices.shift();
    if(e.flag){p.flags=p.flags||{};p.flags[e.flag]=true;if(s.sagaInfo){const g=progressFor(s.sagaInfo.faction);g.flags[e.flag]=true}}
-   if(e.npc){const n=memory.npcs[e.npc]||(memory.npcs[e.npc]={name:e.npc,trust:0,hostility:0,met:0,alive:true,history:[]});n.met=(n.met||0)+1;n.trust+=Number(e.trust||0);n.hostility+=Number(e.hostility||0);n.history.push(c[0]);if(e.npcStatus)n.status=e.npcStatus;}
-   if(e.faction){const q=memory.factions[e.faction]||(memory.factions[e.faction]={reputation:0,history:[]});q.reputation+=Number(e.reputation||0);q.history.push(c[0]);}
+   if(e.npc){const n=memory.npcs[e.npc]||(memory.npcs[e.npc]={name:e.npc,trust:0,hostility:0,met:0,alive:true,history:[]});n.met=(n.met||0)+1;n.trust+=Number(e.trust||0);n.hostility+=Number(e.hostility||0);n.history.push(c[0]);if(n.history.length>30)n.history.shift();if(e.npcStatus)n.status=e.npcStatus;}
+   if(e.faction){const q=memory.factions[e.faction]||(memory.factions[e.faction]={reputation:0,history:[]});q.reputation+=Number(e.reputation||0);q.history.push(c[0]);if(q.history.length>30)q.history.shift();}
    if(e.memory){memory[e.memory]=true;}
    if(e.stat)change(e.stat,e.n||1);if(e.item)addItem(e.item);if(e.art)addArt(e.art,e.grade||'二流',e.value||30);if(e.weapon)addWeapon(e.weapon);if(e.time)advanceTime(e.time);if(e.life)changeBlood(e.life);
    log(s.title+'：'+c[0]+'。'+c[1]);
@@ -336,9 +336,11 @@ function nextLifeEvent(previous){
    ['繞路離開','你避免無謂爭端，繼續趕路。',{stat:'身法',n:1}]
   ]}
  ];
- let eligible=events.filter(e=>!m.knownEvents.includes(e.id)&&e.when());
+ const recent=m.knownEvents.slice(-4);let eligible=events.filter(e=>e.when()&&!recent.includes(e.id));
+ if(!eligible.length)eligible=events.filter(e=>e.when()&&e.id!==m.lastEvent);
  if(!eligible.length)eligible=events.filter(e=>e.id==='random_rival');
- const ev=eligible[Math.floor(Math.random()*eligible.length)];
+ const ev={...eligible[Math.floor(Math.random()*eligible.length)]};
+ if(ev.id==='random_rival'){const rivals=['青衣刀客','蒙面劍客','落魄槍師','黑衣拳師','江湖浪人'];const rival=rivals[(m.turn||0)%rivals.length];ev.title='江湖再遇・'+rival;ev.choices=ev.choices.map(c=>[c[0],c[1],c[2]?{...c[2],duel:c[2].duel?{...c[2].duel,name:rival}:undefined}:{}]);}
  m.knownEvents.push(ev.id);m.lastEvent=ev.id;if(m.knownEvents.length>80)m.knownEvents=m.knownEvents.slice(-80);
  const obj={cat:'江湖人生',title:ev.title,beats:[{text:(previous?'【前事】'+previous+'\n\n':'')+ev.text,choices:ev.choices}]};
  p.activeStory={title:obj.title,step:0};p.activeStoryData=obj;p.scene='storyArc';save(true);renderStoryArc(obj);
