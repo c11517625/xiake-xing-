@@ -227,7 +227,7 @@ window.renderStoryArc=function(s){
       const nextBeat=nextNode.beats[0];
       const continuation='【承接前事】\n\n'+c[1]+'\n\n數日後，門中生活與先前的選擇仍在繼續。新的事件找上門來——\n\n';
       const continued={...nextNode,beats:[{...nextBeat,text:continuation+nextBeat.text},...nextNode.beats.slice(1)]};
-      p.activeStory={title:continued.title,step:0,sagaInfo:continued.sagaInfo};
+      p.activeStory={title:continued.title,step:0,sagaInfo:continued.sagaInfo};p.activeStoryData=continued;
       save(true);renderStoryArc(continued);
     }else{
       p.activeStory=null;p.scene='storyArc';save(true);
