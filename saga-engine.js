@@ -208,7 +208,7 @@ window.discoverSectStory=function(){
 window.startStory=function(s){if(!s||!s.beats)return;p.activeStory={title:s.title,step:0,...(s.sagaInfo?{sagaInfo:s.sagaInfo}:{})};p.activeStoryData=s;p.scene='storyArc';save(true);window.renderStoryArc(s)};
 window.renderStoryArc=function(s){
  const a=p.activeStory;if(!a||!s)return;
- const rawBeat=s.beats[a.step];if(!rawBeat){worldHub();return}const beat=Array.isArray(rawBeat)?{text:rawBeat[0],choices:rawBeat[1]}:rawBeat;
+ const rawBeat=s.beats&&s.beats[a.step];if(!rawBeat){p.activeStory=null;p.activeStoryData=null;p.scene='storyArc';save(true);window.XIAXING_SAGA_ENGINE.nextLifeEvent('上一段故事暫時沒有後續資料，江湖中的新線索接續而來。');return}const beat=Array.isArray(rawBeat)?{text:rawBeat[0],choices:rawBeat[1]}:rawBeat;if(!beat||!Array.isArray(beat.choices)||!beat.choices.length){p.activeStory=null;p.activeStoryData=null;save(true);window.XIAXING_SAGA_ENGINE.nextLifeEvent((beat&&beat.text?beat.text+'\n\n':'')+'事情尚未有定論，新的變化很快找上門來。');return}
  $('chapter').textContent=s.title;
  $('kind').textContent=s.sagaInfo?'門派專屬長篇':'故事・'+s.cat;
  $('story').textContent=beat.text;$('choices').innerHTML='';
@@ -226,7 +226,7 @@ window.renderStoryArc=function(s){
    if(e.memory){memory[e.memory]=true;}
    if(e.stat)change(e.stat,e.n||1);if(e.item)addItem(e.item);if(e.art)addArt(e.art,e.grade||'二流',e.value||30);if(e.weapon)addWeapon(e.weapon);if(e.time)advanceTime(e.time);if(e.life)changeBlood(e.life);
    log(s.title+'：'+c[0]+'。'+c[1]);
-   if(e.duel){p.pendingLifeEvent=c[1];const own=window.XIAXING_COMBAT.calculatePlayer(p).total;p.rival={name:e.duel.name,power:e.duel.power||Math.max(800,Math.round(own*(.85+Math.random()*.3))),relation:'江湖仇敵',wins:0,losses:0};save(true);startRivalCombat();return}
+   if(e.duel){p.pendingLifeEvent=c[1];p.pendingStoryDuel={npc:e.npc||e.duel.name,choice:c[0],result:c[1],flag:e.flag||'',duelName:e.duel.name};const own=window.XIAXING_COMBAT.calculatePlayer(p).total;p.rival={name:e.duel.name,power:e.duel.power||Math.max(800,Math.round(own*(.85+Math.random()*.3))),relation:'江湖仇敵',wins:0,losses:0};save(true);startRivalCombat();return}
    a.step++;save(true);draw();
    if(a.step>=s.beats.length){
     p.completedStories=p.completedStories||[];if(!p.completedStories.includes(s.title))p.completedStories.push(s.title);
@@ -343,7 +343,7 @@ function nextLifeEvent(previous){
  const obj={cat:'江湖人生',title:ev.title,beats:[{text:(previous?'【前事】'+previous+'\n\n':'')+ev.text,choices:ev.choices}]};
  p.activeStory={title:obj.title,step:0};p.activeStoryData=obj;p.scene='storyArc';save(true);renderStoryArc(obj);
 }
-window.XIAXING_SAGA_ENGINE={nextLifeEvent,startNextEra:function(){const key=currentKey(),g=progressFor(key);g.era=(g.era||1)+1;g.completed=[];g.flags={};openMainSaga()},adventure};
+window.XIAXING_SAGA_ENGINE={nextLifeEvent,resolveDuel:function(won,previous,pending){const name=pending.npc||pending.duelName||'對手';const obj={cat:'江湖恩怨',title:won?'交手之後・勝者的餘波':'交手之後・敗者的抉擇',beats:[{text:(previous?'【交手緣由】'+previous+'\n\n':'')+(won?'你在交手中取得上風。':'你在交手中落敗，傷勢與局面都不容輕忽。')+'\n\n'+name+'沒有立刻離去。勝負已分，但這段恩怨如何延續，仍由你決定。',choices:[['放對方離開，記下這次恩怨','你沒有趁勝追擊，對方也記住了你的態度。',{npc:name,trust:won?1:0,hostility:won?0:1,flag:'duel_'+(won?'won':'lost')+'_spared'}],['追問背後的真正目的','你要求對方說出此行目的，從交談中得到新的線索。',{npc:name,trust:0,hostility:1,item:'交手後得到的線索',flag:'duel_'+(won?'won':'lost')+'_truth'}],['提出下次再戰','你沒有讓這場勝負成為終點，而是留下再會之約。',{npc:name,trust:1,hostility:1,item:'再戰之約',flag:'duel_'+(won?'won':'lost')+'_rematch'}]]}]};window.startStory(obj)},startNextEra:function(){const key=currentKey(),g=progressFor(key);g.era=(g.era||1)+1;g.completed=[];g.flags={};openMainSaga()},adventure};
 const oldHub=window.worldHub;
 window.worldHub=function(){oldHub()};
 })();
