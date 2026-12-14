@@ -208,7 +208,7 @@ window.discoverSectStory=function(){
 window.startStory=function(s){if(!s||!s.beats)return;p.activeStory={title:s.title,step:0,...(s.sagaInfo?{sagaInfo:s.sagaInfo}:{})};p.activeStoryData=s;p.scene='storyArc';save(true);window.renderStoryArc(s)};
 window.renderStoryArc=function(s){
  const a=p.activeStory;if(!a||!s)return;
- const beat=s.beats[a.step];if(!beat){worldHub();return}
+ const rawBeat=s.beats[a.step];if(!rawBeat){worldHub();return}const beat=Array.isArray(rawBeat)?{text:rawBeat[0],choices:rawBeat[1]}:rawBeat;
  $('chapter').textContent=s.title;
  $('kind').textContent=s.sagaInfo?'門派專屬長篇':'故事・'+s.cat;
  $('story').textContent=beat.text;$('choices').innerHTML='';
@@ -232,9 +232,9 @@ window.renderStoryArc=function(s){
     const nextIndex=s.sagaInfo?nextMissingIndex(progressFor(s.sagaInfo.faction)):null;
     const nextNode=s.sagaInfo?ALL.find(x=>x.sagaInfo.faction===s.sagaInfo.faction&&x.sagaInfo.index===nextIndex):null;
     if(nextNode){
-      const nextBeat=nextNode.beats[0];
+      const rawNextBeat=nextNode.beats[0];const nextBeat=Array.isArray(rawNextBeat)?{text:rawNextBeat[0],choices:rawNextBeat[1]}:rawNextBeat;
       const continuation='【承接前事】\n\n'+c[1]+'\n\n數日後，門中生活與先前的選擇仍在繼續。新的事件找上門來——\n\n';
-      const continued={...nextNode,beats:[{...nextBeat,text:continuation+nextBeat.text},...nextNode.beats.slice(1)]};
+      const continued={...nextNode,beats:[{...nextBeat,text:continuation+(nextBeat.text||'')},...nextNode.beats.slice(1).map(b=>Array.isArray(b)?{text:b[0],choices:b[1]}:b)]};
       p.activeStory={title:continued.title,step:0,sagaInfo:continued.sagaInfo};p.activeStoryData=continued;
       save(true);renderStoryArc(continued);
     }else{
