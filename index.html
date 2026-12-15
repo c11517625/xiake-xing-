@@ -181,7 +181,6 @@ function getTalentProfile(origin,family,sect){
  const named=familyTierMap[family]||familyTierMap[sect];
  if(origin==='世家'&&named)return{tier:named,odds:talentOdds[named]};
  if(named)return{tier:named,odds:talentOdds[named]};
- if(hiddenSects.includes(sect))return{tier:'T0–T1',odds:blendOdds(talentOdds.T0,talentOdds.T1,10,30)};
  if(origin==='門派')return{tier:'T1.5–T2',odds:blendOdds(talentOdds['T1.5'],talentOdds.T2,40,70)};
  return{tier:'普通人／富家',odds:talentOdds.COMMON};
 }
