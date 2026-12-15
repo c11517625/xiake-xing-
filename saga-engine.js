@@ -237,7 +237,8 @@ window.openMainSaga=function(){
  if(!Array.isArray(g.completed))g.completed=[];
  if(!g.flags||typeof g.flags!=='object')g.flags={};
  const n=nextMissingIndex(g);
- const node=n<50?ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n):makeEndlessNode(f,n);
+ const bespoke=['華山派','全真教','古墓派'].includes(key)&&n<8;
+ const node=bespoke?ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n):makeEndlessNode(f,n);
  if(!node){$('chapter').textContent=f.name+'・主線載入中';$('kind').textContent='主線資料';$('story').textContent='正在重新整理主線章節，請再按一次繼續。';$('choices').innerHTML='<button onclick="openMainSaga()">繼續主線</button>';tab('story');return}
  window.startStory(node);
 };
