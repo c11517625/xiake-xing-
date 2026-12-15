@@ -189,15 +189,25 @@ function makeEndlessNode(faction,n){
  const last=(memory.choices||[]).slice(-1)[0];
  const lastChoice=last?last.choice:'尚未在這段江湖留下明確立場';
  const lastResult=last?last.result:'你仍有機會決定自己要成為怎樣的人';
- const arc=['門中權位','舊友恩怨','失傳武學','江湖盟約','地方紛爭','人物祕密','傳承爭奪','新勢力崛起'][n%8];
+ const seeds=[
+  {name:'門中權位',hook:'掌門忽然病倒，兩位長老各自召集支持者，甚至有人開始打聽你願意站在哪一邊。',pressure:'若你支持其中一方，另一方可能從此視你為眼中釘。',choices:['支持'+npcName+'提出的人選','要求兩派公開交代主張','暫緩推舉，先查掌門病因']},
+  {name:'舊友恩怨',hook:npcName+'帶著一封舊信來找你，信中記載的往事與你當年記憶不同。寄信人如今已遭追殺。',pressure:'你若替舊友作保，便要承擔他可能隱瞞你的代價。',choices:['替'+npcName+'作保','追問舊信中被隱瞞的部分','暫時與'+npcName+'保持距離']},
+  {name:'失傳武學',hook:'一份失傳武學的殘卷突然現世，卷末卻寫著'+npcName+'的名字。有人指控對方私藏師門傳承。',pressure:'殘卷若落入錯誤之手，可能引發門中爭奪，甚至牽連無辜弟子。',choices:['先替'+npcName+'保管殘卷','要求公開查驗真偽','將殘卷交回師門封存']},
+  {name:'江湖盟約',hook:'外地勢力送來盟約，希望'+key+'共同對付另一股勢力；盟約中卻藏著一條不對等的條款。',pressure:'接受能換來援手，拒絕則可能讓對方轉而結交你的敵人。',choices:['接受盟約，先求合作','要求修改不對等條款','拒絕盟約，另尋盟友']},
+  {name:'地方紛爭',hook:'山下村鎮爆發衝突，百姓指控'+key+'的門人強占土地，門中弟子卻說自己是在阻止山賊。',pressure:'你若只相信一方，另一方可能因此受害，門派聲譽也會受到牽連。',choices:['先替百姓討回公道','分別查證雙方說法','請門中長輩出面裁決']},
+  {name:'人物祕密',hook:npcName+'深夜來訪，坦承自己一直隱瞞一件足以改變你們關係的往事，並請你不要告訴任何人。',pressure:'守住秘密可能保護一個人，也可能讓更多人繼續受騙。',choices:['答應替'+npcName+'保守秘密','要求'+npcName+'說出全部真相','將此事交由可信任的長輩判斷']},
+  {name:'傳承爭奪',hook:'一件祖師遺物重現江湖，數名弟子都自稱最有資格繼承，'+npcName+'卻拿出一份被忽略多年的舊證明。',pressure:'你支持誰，將影響下一代弟子的地位，也可能改變傳承方向。',choices:['支持'+npcName+'提出的傳承人','依照門規重新審核資格','讓所有候選人接受公開考驗']},
+  {name:'新勢力崛起',hook:'一股新勢力在'+key+'勢力範圍外迅速擴張，對方沒有直接挑釁，卻不斷吸收門中失意弟子。',pressure:'若放任不管，勢力可能坐大；若立刻出手，也可能把原本中立的人推向對方。',choices:['主動與新勢力接觸','暗中調查其真正目的','召集同門加強戒備']}
+ ];
+ const seed=seeds[n%seeds.length],arc=seed.name;
  const tension=(npc.hostility||0)>(npc.trust||0)?'對方仍對你心存戒備，甚至認為你欠他一個交代。':(npc.trust||0)>0?'對方記得你曾給予的信任，這次願意先聽你說完。':'你們之間尚無深厚交情，對方不會輕易交出底牌。';
  const rep=(factionState.reputation||0)>=2?'門中不少人支持你，長輩也開始留意你的意見。':(factionState.reputation||0)<=-2?'你在門中的聲望已受影響，有人暗中反對你的作法。':'門中對你的態度仍未定，這次處置可能改變眾人的看法。';
  const prefix=key+'・'+arc+'・第'+(n+1)+'回';
  return {cat:'持續主線',sect:key,title:prefix,beats:[
   {text:'【因果延續】\n\n'+faction.theme+'\n\n'+npcName+'再次出現在你面前。'+tension+'\n\n對方提起你上次的選擇：「'+lastChoice+'」。'+lastResult+'\n\n這次，他帶來一件與「'+arc+'」有關的新麻煩。',choices:[
-   ['先站在'+npcName+'這邊','你願意先聽對方解釋，並承擔可能引來的非議。',{npc:npcName,trust:2,flag:'endless_'+n+'_support',item:npcName+'的信任'}],
-   ['要求'+npcName+'交代真相','你不因舊情放棄查證，對方不得不拿出證據。',{npc:npcName,hostility:1,flag:'endless_'+n+'_question',item:arc+'的證據'}],
-   ['暫不表態，暗中查訪','你沒有立即選邊，先尋找能夠獨立驗證的線索。',{npc:npcName,trust:0,flag:'endless_'+n+'_observe',stat:'悟性',n:2,item:arc+'的調查筆記'}]
+   [seed.choices[0],'你願意先聽對方解釋，並承擔可能引來的非議。',{npc:npcName,trust:2,flag:'endless_'+n+'_support',item:npcName+'的信任'}],
+   [seed.choices[1],'你不因舊情放棄查證，對方不得不拿出證據。',{npc:npcName,hostility:1,flag:'endless_'+n+'_question',item:arc+'的證據'}],
+   [seed.choices[2],'你沒有立即選邊，先尋找能夠獨立驗證的線索。',{npc:npcName,trust:0,flag:'endless_'+n+'_observe',stat:'悟性',n:2,item:arc+'的調查筆記'}]
   ]},
   {text:'【門派局勢】\n\n'+rep+'\n\n你查到這件事不只牽涉'+npcName+'，也影響'+key+'在江湖上的立場。有人希望你出面承擔，有人則想借你的決定打擊異己。你已經留下新的證據與人情，現在必須決定如何處理。',choices:[
    ['公開證據，交由眾人議決','你讓各方都看見事情全貌，卻也讓自己站到風口浪尖。',{faction:key,reputation:2,flag:'endless_'+n+'_public'}],
