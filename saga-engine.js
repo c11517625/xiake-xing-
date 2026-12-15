@@ -204,12 +204,12 @@ function makeEndlessNode(faction,n){
  const rep=(factionState.reputation||0)>=2?'門中不少人支持你，長輩也開始留意你的意見。':(factionState.reputation||0)<=-2?'你在門中的聲望已受影響，有人暗中反對你的作法。':'門中對你的態度仍未定，這次處置可能改變眾人的看法。';
  const prefix=key+'・'+arc+'・第'+(n+1)+'回';
  return {cat:'持續主線',sect:key,title:prefix,beats:[
-  {text:'【因果延續】\n\n'+faction.theme+'\n\n'+npcName+'再次出現在你面前。'+tension+'\n\n對方提起你上次的選擇：「'+lastChoice+'」。'+lastResult+'\n\n這次，他帶來一件與「'+arc+'」有關的新麻煩。',choices:[
+  {text:'【因果延續】\n\n'+faction.theme+'\n\n'+npcName+'再次出現在你面前。'+tension+'\n\n對方提起你上次的選擇：「'+lastChoice+'」。'+lastResult+'\n\n'+seed.hook,choices:[
    [seed.choices[0],'你願意先聽對方解釋，並承擔可能引來的非議。',{npc:npcName,trust:2,flag:'endless_'+n+'_support',item:npcName+'的信任'}],
    [seed.choices[1],'你不因舊情放棄查證，對方不得不拿出證據。',{npc:npcName,hostility:1,flag:'endless_'+n+'_question',item:arc+'的證據'}],
    [seed.choices[2],'你沒有立即選邊，先尋找能夠獨立驗證的線索。',{npc:npcName,trust:0,flag:'endless_'+n+'_observe',stat:'悟性',n:2,item:arc+'的調查筆記'}]
   ]},
-  {text:'【門派局勢】\n\n'+rep+'\n\n你查到這件事不只牽涉'+npcName+'，也影響'+key+'在江湖上的立場。有人希望你出面承擔，有人則想借你的決定打擊異己。你已經留下新的證據與人情，現在必須決定如何處理。',choices:[
+  {text:'【門派局勢】\n\n'+rep+'\n\n'+seed.pressure+'\n\n你查到這件事不只牽涉'+npcName+'，也影響'+key+'在江湖上的立場。有人希望你出面承擔，有人則想借你的決定打擊異己。你已經留下新的證據與人情，現在必須決定如何處理。',choices:[
    ['公開證據，交由眾人議決','你讓各方都看見事情全貌，卻也讓自己站到風口浪尖。',{faction:key,reputation:2,flag:'endless_'+n+'_public'}],
    ['私下協調，保留轉圜餘地','你不讓衝突擴大，但各方都會記得你欠下的人情。',{faction:key,reputation:1,npc:npcName,trust:1,flag:'endless_'+n+'_mediate'}],
    ['以自身立場強硬處置','你迫使反對者暫時退讓，門中也有人因此對你不滿。',{faction:key,reputation:-1,npc:npcName,hostility:1,flag:'endless_'+n+'_force'}]
