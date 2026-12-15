@@ -178,13 +178,47 @@ function makeNode(faction,n){
  if(reward)beat3.choices[3]=['追尋兵器傳承線索','你找到通往「'+reward+'」的真正線索；是否能取得，仍要看後續奇遇。',{item:'兵器傳承線索：'+reward,flag:'weapon_clue_'+reward}];
  return {cat:'門派恩怨',sect:faction.name,title:faction.name+'・'+title,beats:[beat1,beat2,beat3],sagaInfo:{faction:faction.name,index:n,arc:m.arc,arcTitle:arc,id,weaponReward:reward}};
 }
+function makeEndlessNode(faction,n){
+ const key=faction.name, memory=p.storyMemory||(p.storyMemory={turn:0,choices:[],npcs:{},factions:{},knownEvents:[],lastEvent:''});
+ memory.npcs=memory.npcs||{};memory.factions=memory.factions||{};
+ const people=Object.values(memory.npcs).filter(x=>x&&x.name&&x.alive!==false);
+ const person=people.sort((a,b)=>((b.hostility||0)+(b.trust||0)*.35)-((a.hostility||0)+(a.trust||0)*.35))[0];
+ const npcName=person?person.name:(key==='華山派'?'顧長風':key==='魔教'?'天魔':key+'的舊識');
+ const npc=memory.npcs[npcName]||{name:npcName,trust:0,hostility:0,history:[]};
+ const factionState=memory.factions[key]||{reputation:0,history:[]};
+ const last=(memory.choices||[]).slice(-1)[0];
+ const lastChoice=last?last.choice:'尚未在這段江湖留下明確立場';
+ const lastResult=last?last.result:'你仍有機會決定自己要成為怎樣的人';
+ const arc=['門中權位','舊友恩怨','失傳武學','江湖盟約','地方紛爭','人物祕密','傳承爭奪','新勢力崛起'][n%8];
+ const tension=(npc.hostility||0)>(npc.trust||0)?'對方仍對你心存戒備，甚至認為你欠他一個交代。':(npc.trust||0)>0?'對方記得你曾給予的信任，這次願意先聽你說完。':'你們之間尚無深厚交情，對方不會輕易交出底牌。';
+ const rep=(factionState.reputation||0)>=2?'門中不少人支持你，長輩也開始留意你的意見。':(factionState.reputation||0)<=-2?'你在門中的聲望已受影響，有人暗中反對你的作法。':'門中對你的態度仍未定，這次處置可能改變眾人的看法。';
+ const prefix=key+'・'+arc+'・第'+(n+1)+'回';
+ return {cat:'持續主線',sect:key,title:prefix,beats:[
+  {text:'【因果延續】\n\n'+faction.theme+'\n\n'+npcName+'再次出現在你面前。'+tension+'\n\n對方提起你上次的選擇：「'+lastChoice+'」。'+lastResult+'\n\n這次，他帶來一件與「'+arc+'」有關的新麻煩。',choices:[
+   ['先站在'+npcName+'這邊','你願意先聽對方解釋，並承擔可能引來的非議。',{npc:npcName,trust:2,flag:'endless_'+n+'_support',item:npcName+'的信任'}],
+   ['要求'+npcName+'交代真相','你不因舊情放棄查證，對方不得不拿出證據。',{npc:npcName,hostility:1,flag:'endless_'+n+'_question',item:arc+'的證據'}],
+   ['暫不表態，暗中查訪','你沒有立即選邊，先尋找能夠獨立驗證的線索。',{npc:npcName,trust:0,flag:'endless_'+n+'_observe',stat:'悟性',n:2,item:arc+'的調查筆記'}]
+  ]},
+  {text:'【門派局勢】\n\n'+rep+'\n\n你查到這件事不只牽涉'+npcName+'，也影響'+key+'在江湖上的立場。有人希望你出面承擔，有人則想借你的決定打擊異己。你已經留下新的證據與人情，現在必須決定如何處理。',choices:[
+   ['公開證據，交由眾人議決','你讓各方都看見事情全貌，卻也讓自己站到風口浪尖。',{faction:key,reputation:2,flag:'endless_'+n+'_public'}],
+   ['私下協調，保留轉圜餘地','你不讓衝突擴大，但各方都會記得你欠下的人情。',{faction:key,reputation:1,npc:npcName,trust:1,flag:'endless_'+n+'_mediate'}],
+   ['以自身立場強硬處置','你迫使反對者暫時退讓，門中也有人因此對你不滿。',{faction:key,reputation:-1,npc:npcName,hostility:1,flag:'endless_'+n+'_force'}]
+  ]},
+  {text:'【未完的江湖】\n\n你最後選擇了「{{LAST_CHOICE}}」。這個決定不會只影響眼前一件事：'+npcName+'會記住你的態度，'+key+'也會因你的處置而改變。\n\n風波暫時平息，卻有人在離去前留下另一條線索。遠方傳來消息：新的勢力正在活動，而你過去留下的恩怨，或許很快就會再次找上門。',choices:[
+   ['接下這條新線索，繼續追查','你決定不讓事情停在表面，循著線索走向下一場風波。',{faction:key,reputation:1,flag:'endless_'+n+'_continue',item:arc+'後續線索'}],
+   ['先回門中整頓人脈','你把時間用在修復關係與穩固地位，為下一次風波做準備。',{npc:npcName,trust:1,faction:key,reputation:1,flag:'endless_'+n+'_consolidate'}],
+   ['離開熟悉之地，另尋機緣','你暫時放下眼前局勢，卻沒有斷開這段因果。',{stat:'福緣',n:2,flag:'endless_'+n+'_wander',item:'遠行邀帖'}]
+  ]}
+ ],sagaInfo:{faction:key,index:n,arc:n%8,arcTitle:arc,id:key+'::endless-'+n}};
+}
+
 const ALL=[];
 DATA.forEach(f=>{for(let n=0;n<50;n++){const s=makeNode(f,n);ALL.push(s);if(typeof storyLibrary!=='undefined'&&!storyLibrary.some(x=>x.title===s.title))storyLibrary.push(s)}});
 window.XIAXING_SAGA_STORIES=ALL;
 function nextMissingIndex(progress){
- const done=new Set((Array.isArray(progress.completed)?progress.completed:[]).map(v=>Number(v)).filter(v=>Number.isInteger(v)&&v>=0&&v<50));
- for(let i=0;i<50;i++)if(!done.has(i))return i;
- return 50;
+ const done=new Set((Array.isArray(progress.completed)?progress.completed:[]).map(v=>Number(v)).filter(v=>Number.isInteger(v)&&v>=0));
+ for(let i=0;i<1000000;i++)if(!done.has(i))return i;
+ return 1000000;
 }
 window.openMainSaga=function(){
  const key=currentKey(),f=factionData(key);
@@ -193,8 +227,7 @@ window.openMainSaga=function(){
  if(!Array.isArray(g.completed))g.completed=[];
  if(!g.flags||typeof g.flags!=='object')g.flags={};
  const n=nextMissingIndex(g);
- if(n>=50){g.era=(g.era||1)+1;g.completed=[];g.flags={};window.XIAXING_SAGA_ENGINE.nextLifeEvent('你在'+f.name+'已經歷多番風波。門派人事更迭，江湖局勢再變，新的因果又找上門來。');return}
- const node=ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n);
+ const node=n<50?ALL.find(x=>x.sagaInfo.faction===key&&x.sagaInfo.index===n):makeEndlessNode(f,n);
  if(!node){$('chapter').textContent=f.name+'・主線載入中';$('kind').textContent='主線資料';$('story').textContent='正在重新整理主線章節，請再按一次繼續。';$('choices').innerHTML='<button onclick="openMainSaga()">繼續主線</button>';tab('story');return}
  window.startStory(node);
 };
@@ -211,7 +244,9 @@ window.renderStoryArc=function(s){
  const rawBeat=s.beats&&s.beats[a.step];if(!rawBeat){p.activeStory=null;p.activeStoryData=null;p.scene='storyArc';save(true);window.XIAXING_SAGA_ENGINE.nextLifeEvent('上一段故事暫時沒有後續資料，江湖中的新線索接續而來。');return}const beat=Array.isArray(rawBeat)?{text:rawBeat[0],choices:rawBeat[1]}:rawBeat;if(!beat||!Array.isArray(beat.choices)||!beat.choices.length){p.activeStory=null;p.activeStoryData=null;save(true);window.XIAXING_SAGA_ENGINE.nextLifeEvent((beat&&beat.text?beat.text+'\n\n':'')+'事情尚未有定論，新的變化很快找上門來。');return}
  $('chapter').textContent=s.title;
  $('kind').textContent=s.sagaInfo?'門派專屬長篇':'故事・'+s.cat;
- $('story').textContent=beat.text;$('choices').innerHTML='';
+ const latestChoice=(p.storyMemory&&p.storyMemory.choices||[]).slice(-1)[0];
+ const displayText=String(beat.text||'').replace(/\\{\\{LAST_CHOICE\\}\\}/g,latestChoice?latestChoice.choice:'你的選擇');
+ $('story').textContent=displayText;$('choices').innerHTML='';
  beat.choices.forEach((c,i)=>{
   const b=document.createElement('button');b.textContent='ABCD'[i]+'．'+c[0];
   b.onclick=()=>{
@@ -236,7 +271,8 @@ window.renderStoryArc=function(s){
     }
     p.activeStory=null;p.activeStoryData=null;p.scene='storyArc';save(true);
     const nextIndex=s.sagaInfo?nextMissingIndex(progressFor(s.sagaInfo.faction)):null;
-    const nextNode=s.sagaInfo?ALL.find(x=>x.sagaInfo.faction===s.sagaInfo.faction&&x.sagaInfo.index===nextIndex):null;
+    const nextFaction=s.sagaInfo?factionData(s.sagaInfo.faction):null;
+    const nextNode=s.sagaInfo?(ALL.find(x=>x.sagaInfo.faction===s.sagaInfo.faction&&x.sagaInfo.index===nextIndex)||(nextIndex>=50&&nextFaction?makeEndlessNode(nextFaction,nextIndex):null)):null;
     if(nextNode){
       const rawNextBeat=nextNode.beats[0];const nextBeat=Array.isArray(rawNextBeat)?{text:rawNextBeat[0],choices:rawNextBeat[1]}:rawNextBeat;
       const continuation='【承接前事】\n\n'+c[1]+'\n\n數日後，門中生活與先前的選擇仍在繼續。新的事件找上門來——\n\n';
