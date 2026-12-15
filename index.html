@@ -96,8 +96,8 @@ nav button:first-child{border-color:#9b8053}
 <label>角色性別</label><select id="gender"><option value="男">男</option><option value="女">女</option></select>
 <label>角色姓名</label><input id="name" maxlength="12" placeholder="不填則隨機生成姓名">
 <section class="item" id="talentPanel"><b>先天天賦</b><p class="muted">新人生開始時，系統會依出身、門派階級抽取 5 個不重複天賦，抽完一次公布。</p><div id="talentPreview" class="muted">尚未抽取；孤兒固定擁有「極強根骨」。</div></section>
-<label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option value="普通人">普通人</option><option>富家</option><option>門派</option><option>世家</option><option>孤兒</option></select><div id="sectPickerWrap" class="hidden"><label for="sectPicker">選擇門派</label><select id="sectPicker"></select><p class="muted">所有門派皆可選擇，包含魔教與原先的隱藏門派。</p></div><p class="muted" id="originHint">隨機出身預覽會先決定結果，方便分配正確點數。</p>
-<p class="muted" id="sectAutoHint">門派出身可直接選擇所有門派，包含魔教及原先的隱藏門派；世家出身由系統安排。</p>
+<label>出身</label><select id="origin"><option value="隨機">隨機出身</option><option value="普通人">普通人</option><option>富家</option><option>門派</option><option>世家</option><option>孤兒</option></select><div id="sectPickerWrap" class="hidden"><label for="sectPicker">選擇門派</label><select id="sectPicker"></select><p class="muted">所有門派皆可選擇。</p></div><p class="muted" id="originHint">隨機出身預覽會先決定結果，方便分配正確點數。</p>
+<p class="muted" id="sectAutoHint">門派出身可直接選擇所有門派；世家出身由系統安排。</p>
 <section class="item" id="attributeSetup"><b>六大能力分配</b><p class="muted" id="attributePointsHint">共有 60 點，請自行分配，六項合計必須剛好 60 點。</p><div id="attributeInputs" class="stats"></div><p id="pointsLeft" class="muted">已分配：60／60　｜　剩餘點數：0</p></section>
 <p class="muted setup-note">從三歲開始你的人生。可自行選擇普通人、富家、門派、世家或孤兒出身；所有門派皆可直接選擇。</p>
 <div class="row"><button class="primary" id="start">開始新人生</button><button id="load">讀取存檔</button></div><p class="muted">進度保存在目前瀏覽器；換裝置不會自動同步。</p></section>
@@ -124,8 +124,7 @@ const selectableSects=allSects.filter(x=>!['段氏','慕容世家','南宮世家
 
 const sectTierOdds=[['T0',10],['T1',30],['T1.5',40],['T2',70]];
 const familyTierMap={'段氏世家':'T1','段氏':'T1','南宮世家':'T1','慕容世家':'T1','唐門世家':'T1.5','唐門':'T1.5','歐陽世家':'T1.5','歐陽':'T1.5'};
-const hiddenSects=['魔教','日月神教','逍遙派','明教','密宗','星宿派'];
-const ordinarySects=selectableSects.filter(x=>!hiddenSects.includes(x));
+const ordinarySects=selectableSects;
 const families=[{name:'南宮世家',surname:'南宮'},{name:'慕容世家',surname:'慕容'},{name:'歐陽世家',surname:'歐陽'},{name:'段氏世家',surname:'段'},{name:'唐門世家',surname:'唐'}];
 const surnames=['林','沈','顧','蘇','葉','楚','陸','謝','江','蕭','柳','秦','周','慕容','南宮','歐陽'];
 const givenNames=['長風','無憂','清寒','雲舟','明月','知遠','聽雪','千行','問天','照影','玄策','星河','若塵','承安'];
